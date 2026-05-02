@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="themeColor" content="#0c0c0e">
+<title>KODA Prime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Figtree:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════ */
+:root {
+  /* Dark (default) */
+  --bg:       #0c0c0e;
+  --bg2:      #111115;
+  --surface:  #16161c;
+  --surface2: #1e1e26;
+  --surface3: #252530;
+  --border:   rgba(255,255,255,.07);
+  --border2:  rgba(255,255,255,.04);
+  --text:     #f0eee8;
+  --text2:    #8a8898;
+  --text3:    #4a4a58;
+  --orange:   #ff5a00;
+  --orange2:  #ff8040;
+  --orange3:  rgba(255,90,0,.12);
+  --orange4:  rgba(255,90,0,.06);
+  --lime:     #a8e000;
+  --lime2:    #c5f52a;
+  --lime3:    rgba(168,224,0,.12);
+  --red:      #ff3b3b;
+  --font-display: 'Unbounded', sans-serif;
+  --font-body:    'Figtree', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+  --r: 14px;
+  --r-sm: 9px;
+  --r-xs: 6px;
+}
+[data-light] {
+  --bg:       #f4f2ed;
+  --bg2:      #eeebe4;
+  --surface:  #ffffff;
+  --surface2: #f0ede6;
+  --surface3: #e8e4db;
+  --border:   rgba(0,0,0,.08);
+  --border2:  rgba(0,0,0,.04);
+  --text:     #100f0d;
+  --text2:    #6b6658;
+  --text3:    #b0a898;
+  --orange3:  rgba(255,90,0,.08);
+  --orange4:  rgba(255,90,0,.04);
+  --lime3:    rgba(168,224,0,.1);
+}
+
+/* ══════════════════════════════════════════
+   RESET
+══════════════════════════════════════════ */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html { font-size:16px; scroll-behavior:smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background .3s, color .3s;
+}
+
+/* ══════════════════════════════════════════
+   TOPBAR
+══════════════════════════════════════════ */
+.topbar {
+  position: sticky; top: 0; z-index: 500;
+  background: rgba(12,12,14,.88);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  transition: background .3s;
+}
+[data-light] .topbar { background: rgba(244,242,237,.9); }
+.topbar-inner {
+  max-width: 680px; margin: 0 auto;
+  padding: 0 18px; height: 50px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.topbar-logo {
+  font-family: var(--font-display);
+  font-size: .72rem; font-weight: 900;
+  letter-spacing: .12em; color: var(--text);
+}
+.topbar-logo .dot { color: var(--orange); }
+.topbar-divider { width: 1px; height: 16px; background: var(--border); }
+.topbar-date {
+  font-family: var(--font-mono);
+  font-size: .58rem; color: var(--text3);
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.topbar-actions { display: flex; align-items: center; gap: 6px; }
+.pill-btn {
+  height: 32px; padding: 0 13px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: .6rem; font-weight: 500;
+  letter-spacing: .06em;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .18s;
+  white-space: nowrap;
+}
+.pill-btn:hover { border-color: var(--orange); color: var(--orange); }
+.pill-btn.icon-only { width: 34px; padding: 0; font-size: 1rem; justify-content: center; display: flex; align-items: center; }
+
+/* ── FIXED SAVE BAR ── */
+.save-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  z-index: 500;
+  padding: 12px 18px;
+  background: rgba(12,12,14,.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: center;
+}
+[data-light] .save-bar { background: rgba(244,242,237,.94); }
+.btn-cta {
+  width: 100%; max-width: 680px;
+  height: 48px; padding: 0 24px;
+  background: linear-gradient(135deg, var(--orange), var(--orange2));
+  border: none; border-radius: var(--r-sm);
+  font-family: var(--font-display);
+  font-size: .72rem; font-weight: 700;
+  letter-spacing: .1em; color: #fff;
+  cursor: pointer;
+  transition: all .18s;
+  box-shadow: 0 4px 20px rgba(255,90,0,.3);
+}
+.btn-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(255,90,0,.4); }
+.btn-cta:active { transform: scale(.99); }
+
+/* ══════════════════════════════════════════
+   HERO SECTION
+══════════════════════════════════════════ */
+.hero {
+  max-width: 680px; margin: 0 auto;
+  padding: 48px 18px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* BIG BACKGROUND TITLE */
+.hero-bg-text {
+  position: absolute;
+  top: 10px; left: -8px;
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 22vw, 10rem);
+  font-weight: 900;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,90,0,.08);
+  letter-spacing: -.02em;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--orange3);
+  border: 1px solid rgba(255,90,0,.2);
+  border-radius: 100px;
+  padding: 5px 12px;
+  margin-bottom: 20px;
+}
+.hero-badge-dot {
+  width: 6px; height: 6px;
+  background: var(--orange);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--orange);
+  animation: glow 2s ease infinite;
+}
+@keyframes glow { 0%,100%{opacity:1} 50%{opacity:.3} }
+.hero-badge-text {
+  font-family: var(--font-mono);
+  font-size: .6rem; color: var(--orange);
+  letter-spacing: .14em; text-transform: uppercase;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 10vw, 4.8rem);
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: .95;
+  color: var(--text);
+  margin-bottom: 6px;
+  position: relative;
+}
+.hero-title .accent { color: var(--orange); }
+.hero-title .accent2 {
+  background: linear-gradient(
+    170deg,
+    #2a3a00 0%,
+    #6aaa00 12%,
+    #c8f040 22%,
+    #f0ffb0 30%,
+    #a8e000 40%,
+    #5a8a00 52%,
+    #90c800 62%,
+    #deff70 72%,
+    #b4d400 82%,
+    #4a7000 92%,
+    #8ac000 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-sub {
+  font-family: var(--font-mono);
+  font-size: .65rem; color: var(--text3);
+  letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 32px;
+}
+
+/* ══════════════════════════════════════════
+   APP WRAPPER
+══════════════════════════════════════════ */
+.app {
+  max-width: 680px; margin: 0 auto;
+  padding: 20px 18px 110px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+/* ══════════════════════════════════════════
+   STATS ROW
+══════════════════════════════════════════ */
+.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 14px;
+  position: relative; overflow: hidden;
+  transition: background .3s, border-color .18s;
+}
+.stat-card:hover { border-color: rgba(255,90,0,.2); }
+.stat-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.stat-card.ini::after  { background: linear-gradient(90deg, var(--lime), transparent); }
+.stat-card.cur::after  { background: linear-gradient(90deg, var(--orange), transparent); }
+.stat-card.goal::after { background: linear-gradient(90deg, var(--lime), transparent); }
+.stat-lbl {
+  font-family: var(--font-mono);
+  font-size: .52rem; letter-spacing: .14em;
+  color: var(--text3); text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.stat-val {
+  font-family: var(--font-display);
+  font-size: 1.9rem; font-weight: 900;
+  line-height: 1; letter-spacing: -.03em;
+}
+.stat-card.ini .stat-val  { color: var(--lime); }
+.stat-card.cur .stat-val  { color: var(--orange); }
+.stat-card.goal .stat-val { color: var(--lime); }
+.stat-unit {
+  font-family: var(--font-mono);
+  font-size: .48rem; color: var(--text3);
+  letter-spacing: .1em; margin-top: 3px;
+}
+.stat-delta {
+  display: none;
+  position: absolute; top: 10px; right: 10px;
+  font-family: var(--font-mono);
+  font-size: .52rem; font-weight: 500;
+  padding: 2px 7px; border-radius: 100px;
+  background: var(--orange3); color: var(--orange);
+}
+/* hide weight */
+.w-hidden .stat-val  { filter: blur(7px); }
+.w-hidden .stat-delta { filter: blur(4px); }
+.w-hidden .pct-num { filter: blur(6px); }
+
+/* ══════════════════════════════════════════
+   QUOTE CARD
+══════════════════════════════════════════ */
+.quote-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--orange);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  position: relative; overflow: hidden;
+  transition: background .3s;
+}
+.quote-card::before {
+  content: '❝';
+  position: absolute; right: 16px; top: 10px;
+  font-size: 3.5rem; line-height: 1;
+  color: var(--orange3);
+  font-family: Georgia, serif;
+  pointer-events: none;
+}
+.quote-text {
+  font-size: .9rem; font-weight: 400;
+  font-style: italic; line-height: 1.6;
+  color: var(--text); margin-bottom: 10px;
+}
+.quote-by {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono);
+  font-size: .58rem; color: var(--orange);
+  letter-spacing: .08em;
+}
+.quote-by::before { content: '—'; }
+
+/* ══════════════════════════════════════════
+   PROGRESS CARD
+══════════════════════════════════════════ */
+.progress-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  transition: background .3s;
+}
+.section-label {
+  font-family: var(--font-mono);
+  font-size: .58rem; font-weight: 500;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+.progress-layout { display: flex; align-items: center; gap: 16px; }
+.progress-info { flex: 1; }
+.track {
+  height: 6px; background: var(--surface3);
+  border-radius: 100px; overflow: hidden; margin-bottom: 8px;
+}
+.fill {
+  height: 100%; border-radius: 100px;
+  background: linear-gradient(90deg, var(--orange), var(--orange2));
+  transition: width 1.3s cubic-bezier(.22,1,.36,1);
+  position: relative;
+}
+.fill::after {
+  content: '';
+  position: absolute; right: -1px; top: 50%;
+  transform: translateY(-50%);
+  width: 10px; height: 10px;
+  background: var(--orange2);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--orange);
+}
+.progress-ends {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: .54rem; color: var(--text3);
+}
+.pct-num {
+  font-family: var(--font-display);
+  font-size: 1.6rem; font-weight: 900;
+  color: var(--orange); letter-spacing: -.03em;
+  line-height: 1; min-width: 52px; text-align: right;
+}
+.input-field {
+  display: flex; align-items: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  overflow: hidden; margin-top: 14px;
+  transition: border-color .18s;
+}
+.input-field:focus-within { border-color: var(--orange); }
+.input-field label {
+  font-family: var(--font-mono);
+  font-size: .54rem; letter-spacing: .1em;
+  color: var(--text3); padding: 0 12px;
+  white-space: nowrap;
+  border-right: 1px solid var(--border);
+  background: var(--surface3);
+  height: 100%; display: flex; align-items: center;
+}
+.input-field input {
+  flex: 1; background: transparent; border: none; outline: none;
+  font-family: var(--font-mono);
+  font-size: .88rem; font-weight: 500;
+  color: var(--orange); padding: 11px 12px;
+}
+.input-field input::placeholder { color: var(--text3); font-size: .7rem; }
+.input-field span {
+  font-family: var(--font-mono);
+  font-size: .54rem; color: var(--text3);
+  padding: 0 12px; border-left: 1px solid var(--border);
+}
+
+/* ══════════════════════════════════════════
+   CHECK-IN
+══════════════════════════════════════════ */
+.checkin-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  transition: background .3s;
+}
+.ci-counters { display: flex; gap: 10px; margin-bottom: 16px; }
+.ci-counter {
+  flex: 1; padding: 14px;
+  border-radius: var(--r-sm);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.ci-counter.orange { background: var(--orange3); border: 1px solid rgba(255,90,0,.18); }
+.ci-counter.lime   { background: var(--lime3);   border: 1px solid rgba(168,224,0,.18); }
+.ci-counter-num {
+  font-family: var(--font-display);
+  font-size: 2rem; font-weight: 900;
+  line-height: 1; letter-spacing: -.03em;
+}
+.ci-counter.orange .ci-counter-num { color: var(--orange); }
+.ci-counter.lime   .ci-counter-num { color: var(--lime); }
+.ci-counter-lbl {
+  font-family: var(--font-mono);
+  font-size: .52rem; letter-spacing: .1em;
+  color: var(--text3); text-transform: uppercase;
+}
+.checkin-btn {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, var(--orange), var(--orange2));
+  border: none; border-radius: var(--r-sm);
+  font-family: var(--font-display);
+  font-size: .78rem; font-weight: 700;
+  letter-spacing: .08em; color: #fff;
+  cursor: pointer;
+  transition: all .18s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 4px 20px rgba(255,90,0,.25);
+}
+.checkin-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,90,0,.35); }
+.checkin-btn:active { transform: scale(.98); }
+.ci-history {
+  margin-top: 12px;
+  display: flex; flex-direction: column; gap: 5px;
+  max-height: 140px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--surface3) transparent;
+}
+.ci-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface2);
+  border-radius: var(--r-xs);
+  animation: fadeRow .2s ease;
+  transition: background .2s;
+}
+@keyframes fadeRow { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+.ci-row:hover { background: var(--surface3); }
+.ci-dot { width:6px;height:6px;border-radius:50%;background:var(--orange);flex-shrink:0; }
+.ci-date { font-family:var(--font-mono);font-size:.58rem;color:var(--text3);white-space:nowrap; }
+.ci-lbl  { flex:1;font-family:var(--font-mono);font-size:.6rem;color:var(--text2); }
+.ci-kg   { font-family:var(--font-mono);font-size:.62rem;font-weight:500;color:var(--text); }
+.ci-del  {
+  background:none;border:none;color:var(--text3);cursor:pointer;
+  font-size:.72rem;padding:2px 4px;border-radius:4px;
+  transition:color .15s;line-height:1;
+}
+.ci-del:hover { color: var(--red); }
+
+/* ══════════════════════════════════════════
+   CHARTS
+══════════════════════════════════════════ */
+.charts-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  transition: background .3s;
+}
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:480px) { .charts-grid { grid-template-columns: 1fr; } }
+.chart-header { margin-bottom: 10px; }
+.chart-title { font-size: .8rem; font-weight: 600; color: var(--text); }
+.chart-sub { font-family: var(--font-mono); font-size: .56rem; color: var(--text3); margin-top: 2px; }
+.chart-wrap { position: relative; height: 130px; }
+.chart-empty {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 5px; font-family: var(--font-mono);
+  font-size: .6rem; color: var(--text3);
+}
+.chart-empty-icon { font-size: 1.4rem; opacity: .25; }
+
+/* ══════════════════════════════════════════
+   TRAINING CARD
+══════════════════════════════════════════ */
+.training-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: background .3s;
+}
+.tabs-wrap {
+  overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--border);
+}
+.tabs-wrap::-webkit-scrollbar { display: none; }
+.tabs { display: flex; min-width: max-content; }
+.tab {
+  padding: 13px 18px;
+  font-family: var(--font-display);
+  font-size: .58rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text3); border: none; background: none;
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all .18s; white-space: nowrap;
+}
+.tab:hover { color: var(--text2); }
+.tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+
+/* day panels */
+.day-panel { display: none; }
+.day-panel.active { display: block; }
+.day-head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.day-proto {
+  font-family: var(--font-mono);
+  font-size: .54rem; color: var(--text3);
+  letter-spacing: .16em; text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.day-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem; font-weight: 900;
+  letter-spacing: -.01em; color: var(--text);
+}
+.day-name em { color: var(--orange); font-style: normal; }
+.cardio-chip {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 100px; padding: 5px 6px 5px 12px;
+  transition: border-color .18s;
+}
+.cardio-chip:focus-within { border-color: var(--orange); }
+.cardio-chip label {
+  font-family: var(--font-mono);
+  font-size: .54rem; color: var(--text3);
+  white-space: nowrap; letter-spacing: .06em;
+}
+.cardio-chip select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: .63rem; color: var(--text);
+  outline: none; cursor: pointer;
+  transition: background .3s;
+}
+
+/* exercises */
+.ex-item {
+  display: flex; align-items: center;
+  padding: 13px 20px; gap: 12px;
+  border-bottom: 1px solid var(--border2);
+  cursor: pointer;
+  transition: background .15s;
+}
+.ex-item:last-child { border-bottom: none; }
+.ex-item:hover { background: var(--orange4); }
+.ex-item.open  { background: var(--orange3); }
+.ex-n {
+  font-family: var(--font-mono);
+  font-size: .52rem; color: var(--text3);
+  width: 20px; flex-shrink: 0;
+}
+.ex-body { flex: 1; min-width: 0; }
+.ex-name {
+  font-size: .88rem; font-weight: 600;
+  color: var(--text); transition: color .15s;
+}
+.ex-item.open .ex-name { color: var(--orange); }
+.ex-desc {
+  display: none;
+  font-size: .76rem; color: var(--text2);
+  line-height: 1.65; margin-top: 7px;
+  border-left: 2px solid var(--orange);
+  padding-left: 10px;
+}
+.ex-item.open .ex-desc { display: block; }
+.ex-pills {
+  display: none; flex-wrap: wrap; gap: 5px; margin-top: 9px;
+}
+.ex-item.open .ex-pills { display: flex; }
+.pill {
+  font-family: var(--font-mono);
+  font-size: .5rem; letter-spacing: .06em;
+  color: var(--orange); background: var(--orange3);
+  border: 1px solid rgba(255,90,0,.2);
+  border-radius: 100px; padding: 3px 9px;
+}
+.ex-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.kg-field {
+  display: flex; align-items: center;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r-xs); overflow: hidden;
+  transition: border-color .18s;
+}
+.kg-field:focus-within { border-color: var(--orange); }
+.kg-field input {
+  width: 48px; background: transparent; border: none; outline: none;
+  font-family: var(--font-mono);
+  font-size: .78rem; font-weight: 500;
+  color: var(--orange); padding: 7px 8px; text-align: center;
+}
+.kg-field input::placeholder { color: var(--text3); font-size: .6rem; }
+.kg-field .u {
+  font-family: var(--font-mono);
+  font-size: .5rem; color: var(--text3);
+  padding: 0 7px; border-left: 1px solid var(--border);
+}
+.chev {
+  font-size: .7rem; color: var(--text3);
+  transition: transform .2s, color .15s;
+  width: 14px; text-align: center;
+}
+.ex-item.open .chev { transform: rotate(90deg); color: var(--orange); }
+
+/* cardio options – sábado */
+.cardio-opts { padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; }
+.c-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px; border: 1px solid var(--border);
+  border-radius: var(--r-sm); cursor: pointer;
+  transition: all .18s;
+}
+.c-opt:hover, .c-opt.sel {
+  border-color: var(--orange); background: var(--orange3);
+}
+.c-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--orange), var(--orange2));
+  border-radius: var(--r-xs);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .9rem; flex-shrink: 0;
+}
+.c-name { font-size: .85rem; font-weight: 600; color: var(--text); }
+.c-sub  { font-family: var(--font-mono); font-size: .57rem; color: var(--text3); margin-top: 2px; }
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+.toast {
+  position: fixed; bottom: 82px; left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: .68rem; letter-spacing: .08em;
+  padding: 11px 22px; border-radius: 100px;
+  opacity: 0; transition: all .3s;
+  z-index: 999; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 8px 32px rgba(0,0,0,.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ══════════════════════════════════════════
+   ALREADY TRAINED BANNER (pull-up)
+══════════════════════════════════════════ */
+.trained-banner {
+  position: fixed; bottom: 82px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  max-width: min(420px, 92vw); width: 100%;
+  background: var(--surface);
+  border: 1px solid rgba(168,224,0,.3);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  display: flex; align-items: center; gap: 12px;
+  opacity: 0; transition: all .45s cubic-bezier(.34,1.56,.64,1);
+  z-index: 990; pointer-events: none;
+  box-shadow: 0 12px 40px rgba(0,0,0,.4);
+}
+.trained-banner.show {
+  opacity: 1; transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+.trained-banner-icon {
+  font-size: 1.6rem; flex-shrink: 0;
+}
+.trained-banner-body { flex: 1; min-width: 0; }
+.trained-banner-title {
+  font-family: var(--font-display);
+  font-size: .72rem; font-weight: 900;
+  letter-spacing: .06em; color: var(--lime);
+  margin-bottom: 2px;
+}
+.trained-banner-sub {
+  font-family: var(--font-mono);
+  font-size: .58rem; color: var(--text2);
+  line-height: 1.5;
+}
+.trained-banner-close {
+  background: none; border: none; color: var(--text3);
+  cursor: pointer; font-size: .8rem; padding: 4px; line-height: 1;
+  flex-shrink: 0; transition: color .15s;
+}
+.trained-banner-close:hover { color: var(--text); }
+
+/* ══════════════════════════════════════════
+   RESET MODAL
+══════════════════════════════════════════ */
+.reset-overlay {
+  display: none; position: fixed; inset: 0; z-index: 900;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  align-items: center; justify-content: center;
+}
+.reset-overlay.show { display: flex; }
+.reset-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--red);
+  border-radius: 18px;
+  padding: 30px 26px 24px;
+  width: min(340px, 90vw);
+  text-align: center;
+  animation: modalIn .22s cubic-bezier(.34,1.56,.64,1);
+}
+.reset-modal-icon { font-size: 2rem; margin-bottom: 10px; }
+.reset-modal-title {
+  font-family: var(--font-display);
+  font-size: 1rem; font-weight: 900;
+  color: var(--red); letter-spacing: .06em;
+  margin-bottom: 6px;
+}
+.reset-modal-sub {
+  font-family: var(--font-mono);
+  font-size: .62rem; color: var(--text2);
+  line-height: 1.6; margin-bottom: 20px;
+}
+.reset-pwd-field {
+  display: flex; align-items: center;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r-sm); overflow: hidden; margin-bottom: 14px;
+  transition: border-color .18s;
+}
+.reset-pwd-field:focus-within { border-color: var(--red); }
+.reset-pwd-field input {
+  flex: 1; background: transparent; border: none; outline: none;
+  font-family: var(--font-mono); font-size: .88rem;
+  color: var(--text); padding: 12px 14px; text-align: center;
+  letter-spacing: .15em;
+}
+.reset-pwd-field input::placeholder { color: var(--text3); font-size: .7rem; letter-spacing: .05em; }
+.reset-err {
+  font-family: var(--font-mono); font-size: .6rem;
+  color: var(--red); margin-bottom: 12px; min-height: 16px;
+}
+.reset-actions { display: flex; gap: 8px; }
+.reset-btn {
+  flex: 1; padding: 12px;
+  border-radius: 10px; border: none;
+  font-family: var(--font-display);
+  font-size: .68rem; font-weight: 700;
+  letter-spacing: .08em; cursor: pointer; transition: all .18s;
+}
+.reset-btn.confirm {
+  background: var(--red); color: #fff;
+  box-shadow: 0 4px 16px rgba(255,59,59,.3);
+}
+.reset-btn.confirm:hover { background: #cc2020; transform: translateY(-1px); }
+.reset-btn.cancel {
+  background: var(--surface2); color: var(--text2);
+  border: 1px solid var(--border);
+}
+.reset-btn.cancel:hover { border-color: var(--text2); color: var(--text); }
+
+/* ══════════════════════════════════════════
+   RESET BUTTON (bottom of app)
+══════════════════════════════════════════ */
+.danger-zone {
+  background: var(--surface);
+  border: 1px solid rgba(255,59,59,.2);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  display: flex; align-items: center;
+  justify-content: space-between; gap: 12px;
+}
+.danger-zone-info .danger-title {
+  font-size: .8rem; font-weight: 700; color: var(--text);
+  margin-bottom: 3px;
+}
+.danger-zone-info .danger-sub {
+  font-family: var(--font-mono);
+  font-size: .56rem; color: var(--text3);
+}
+.btn-danger {
+  padding: 10px 18px; border: 1px solid rgba(255,59,59,.35);
+  background: rgba(255,59,59,.08); border-radius: var(--r-sm);
+  font-family: var(--font-mono); font-size: .62rem; font-weight: 500;
+  color: var(--red); cursor: pointer; white-space: nowrap;
+  transition: all .18s; letter-spacing: .06em;
+}
+.btn-danger:hover { background: rgba(255,59,59,.18); border-color: var(--red); }
+
+/* ══════════════════════════════════════════
+   MOBILE
+══════════════════════════════════════════ */
+@media(max-width:600px) {
+  .hero { padding: 32px 18px 0; }
+  .hero-title { font-size: clamp(2.2rem, 11vw, 3.2rem); }
+  .stats-row { grid-template-columns: repeat(3,1fr); }
+  .stat-val { font-size: 1.5rem; }
+  .app { padding: 16px 14px 100px; gap: 12px; }
+  .topbar-inner { padding: 0 14px; }
+  .day-head { flex-direction: column; gap: 10px; }
+  .pct-num { font-size: 1.3rem; min-width: 44px; }
+}
+@media(max-width:360px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .stat-card.cur { grid-column: 1/-1; }
+  .ci-counters { flex-direction: column; }
+}
+@media(min-width:700px) {
+  .hero { padding: 56px 24px 0; }
+  .app { padding: 24px 24px 110px; gap: 16px; }
+  .topbar-inner { padding: 0 24px; }
+  .save-bar { padding: 14px 24px; }
+  .hero-title { font-size: 5.5rem; }
+}
+
+/* ══════════════════════════════════════════
+   REST TIMER OVERLAY
+══════════════════════════════════════════ */
+.timer-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 900;
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  align-items: center; justify-content: center;
+}
+.timer-overlay.show { display: flex; }
+.timer-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px 28px 28px;
+  width: min(340px, 90vw);
+  text-align: center;
+  position: relative;
+  animation: modalIn .22s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalIn { from{opacity:0;transform:scale(.88)} to{opacity:1;transform:scale(1)} }
+.timer-ex-name {
+  font-family: var(--font-mono);
+  font-size: .62rem; color: var(--orange);
+  letter-spacing: .12em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.timer-title {
+  font-family: var(--font-display);
+  font-size: .75rem; font-weight: 700;
+  color: var(--text2); letter-spacing: .1em;
+  margin-bottom: 20px; text-transform: uppercase;
+}
+.timer-ring-wrap {
+  position: relative; width: 150px; height: 150px;
+  margin: 0 auto 20px;
+}
+.timer-ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.timer-track { fill: none; stroke: var(--surface3); stroke-width: 8; }
+.timer-arc {
+  fill: none; stroke: var(--orange); stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 408;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset .9s linear, stroke .3s;
+}
+.timer-arc.green { stroke: var(--lime); }
+.timer-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.timer-num {
+  font-family: var(--font-display);
+  font-size: 2.8rem; font-weight: 900;
+  color: var(--text); letter-spacing: -.04em; line-height: 1;
+}
+.timer-sec-lbl {
+  font-family: var(--font-mono);
+  font-size: .55rem; color: var(--text3);
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.timer-preset-row {
+  display: flex; gap: 8px; margin-bottom: 18px; justify-content: center;
+}
+.timer-preset {
+  padding: 7px 16px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: var(--surface2);
+  font-family: var(--font-mono);
+  font-size: .64rem; color: var(--text2);
+  cursor: pointer; transition: all .18s;
+}
+.timer-preset:hover, .timer-preset.active { border-color: var(--orange); color: var(--orange); background: var(--orange3); }
+.timer-actions { display: flex; gap: 10px; }
+.timer-btn {
+  flex: 1; padding: 12px;
+  border-radius: 10px; border: none;
+  font-family: var(--font-display);
+  font-size: .68rem; font-weight: 700;
+  letter-spacing: .08em; cursor: pointer;
+  transition: all .18s;
+}
+.timer-btn.start { background: linear-gradient(135deg, var(--orange), var(--orange2)); color: #fff; box-shadow: 0 4px 16px rgba(255,90,0,.3); }
+.timer-btn.start:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,90,0,.4); }
+.timer-btn.stop { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.timer-btn.stop:hover { border-color: var(--red); color: var(--red); }
+.timer-close {
+  position: absolute; top: 14px; right: 14px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; color: var(--text3);
+  cursor: pointer; transition: all .15s;
+}
+.timer-close:hover { color: var(--red); border-color: var(--red); }
+
+/* ══════════════════════════════════════════
+   SERIES / REPS TRACKER (inside ex-item)
+══════════════════════════════════════════ */
+.series-tracker {
+  display: none;
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--border2);
+}
+.ex-item.open .series-tracker { display: block; }
+.series-row {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px; flex-wrap: wrap;
+}
+.series-lbl {
+  font-family: var(--font-mono);
+  font-size: .54rem; color: var(--text3);
+  letter-spacing: .1em; text-transform: uppercase;
+  min-width: 68px;
+}
+.series-sets {
+  display: flex; gap: 5px; flex-wrap: wrap;
+}
+.set-dot {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: .6rem; color: var(--text3);
+  cursor: pointer; transition: all .18s;
+  background: var(--surface2);
+}
+.set-dot.done { background: var(--orange3); border-color: var(--orange); color: var(--orange); }
+.set-dot.done::after { content: '✓'; }
+.reps-input-row {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.rep-inp {
+  width: 38px; padding: 4px 4px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; text-align: center;
+  font-family: var(--font-mono); font-size: .72rem;
+  color: var(--lime); outline: none;
+  transition: border-color .15s;
+}
+.rep-inp:focus { border-color: var(--lime); }
+.rep-inp::placeholder { color: var(--text3); font-size: .58rem; }
+.rep-label {
+  font-family: var(--font-mono);
+  font-size: .5rem; color: var(--text3);
+  letter-spacing: .08em;
+}
+.start-timer-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 10px;
+  padding: 7px 14px;
+  background: var(--orange3); border: 1px solid rgba(255,90,0,.2);
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: .58rem; color: var(--orange);
+  cursor: pointer; transition: all .18s;
+}
+.start-timer-btn:hover { background: rgba(255,90,0,.2); }
+
+/* ══════════════════════════════════════════
+   NOTIFICATIONS CARD
+══════════════════════════════════════════ */
+.notif-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  transition: background .3s;
+}
+.notif-status {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 14px;
+}
+.notif-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text3); flex-shrink: 0;
+  transition: background .3s;
+}
+.notif-dot.on { background: var(--lime); box-shadow: 0 0 6px var(--lime); animation: glow 2s ease infinite; }
+.notif-status-txt {
+  font-family: var(--font-mono);
+  font-size: .62rem; color: var(--text2);
+  letter-spacing: .06em;
+}
+.notif-time-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px; flex-wrap: wrap;
+}
+.notif-time-lbl {
+  font-family: var(--font-mono);
+  font-size: .58rem; color: var(--text3);
+  letter-spacing: .1em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.notif-time-inp {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px;
+  font-family: var(--font-mono); font-size: .82rem;
+  color: var(--orange); outline: none;
+  transition: border-color .15s;
+}
+.notif-time-inp:focus { border-color: var(--orange); }
+.notif-days {
+  display: flex; gap: 5px; flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.notif-day {
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 100px; background: var(--surface2);
+  font-family: var(--font-mono); font-size: .58rem;
+  color: var(--text3); cursor: pointer; transition: all .18s;
+}
+.notif-day.on { border-color: var(--orange); color: var(--orange); background: var(--orange3); }
+.notif-btn {
+  width: 100%; padding: 12px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: .7rem; font-weight: 700;
+  letter-spacing: .08em; color: var(--text2);
+  cursor: pointer; transition: all .2s;
+}
+.notif-btn:hover { border-color: var(--lime); color: var(--lime); }
+.notif-btn.active { background: var(--lime3); border-color: rgba(168,224,0,.3); color: var(--lime); }
+
+/* ══════════════════════════════════════════
+   EXERCISE EVOLUTION CHART (per exercise)
+══════════════════════════════════════════ */
+.ex-chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  transition: background .3s;
+}
+.ex-chart-select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: .7rem; color: var(--text);
+  outline: none; width: 100%;
+  margin-bottom: 14px; cursor: pointer;
+  transition: border-color .18s;
+}
+.ex-chart-select:focus { border-color: var(--orange); }
+.ex-chart-wrap { position: relative; height: 140px; }
+/* ══════════════════════════════════════════
+   WEEKLY SUMMARY CARD
+══════════════════════════════════════════ */
+.summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  transition: background .3s;
+}
+.summary-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 8px; margin-bottom: 14px;
+}
+.sum-cell {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: center;
+}
+.sum-val {
+  font-family: var(--font-display);
+  font-size: 1.6rem; font-weight: 900;
+  line-height: 1; letter-spacing: -.03em;
+}
+.sum-cell.orange .sum-val { color: var(--orange); }
+.sum-cell.lime   .sum-val { color: var(--lime); }
+.sum-cell.red    .sum-val { color: var(--red); }
+.sum-lbl {
+  font-family: var(--font-mono);
+  font-size: .5rem; letter-spacing: .1em;
+  color: var(--text3); text-transform: uppercase;
+  margin-top: 4px;
+}
+.sum-best {
+  background: var(--lime3);
+  border: 1px solid rgba(168,224,0,.18);
+  border-radius: 10px; padding: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.sum-best-icon { font-size: 1.3rem; }
+.sum-best-body { flex: 1; min-width: 0; }
+.sum-best-title {
+  font-family: var(--font-mono);
+  font-size: .55rem; color: var(--text3);
+  letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.sum-best-val {
+  font-size: .88rem; font-weight: 600;
+  color: var(--lime);
+  white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sum-skipped {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: .58rem; color: var(--text3);
+  letter-spacing: .06em; line-height: 1.6;
+}
+.sum-skipped span { color: var(--red); }
+
+</style>
+</head>
+<body>
+
+<!-- ══ REST TIMER OVERLAY ══ -->
+<div class="timer-overlay" id="timerOverlay">
+  <div class="timer-modal">
+    <div class="timer-close" onclick="closeTimer()">✕</div>
+    <div class="timer-ex-name" id="timerExName">Exercício</div>
+    <div class="timer-title">⏱ Descanso entre séries</div>
+    <div class="timer-ring-wrap">
+      <svg viewBox="0 0 130 130">
+        <circle class="timer-track" cx="65" cy="65" r="65"/>
+        <circle class="timer-arc" id="timerArc" cx="65" cy="65" r="65"/>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-num" id="timerNum">60</div>
+        <div class="timer-sec-lbl">segundos</div>
+      </div>
+    </div>
+    <div class="timer-preset-row">
+      <div class="timer-preset active" onclick="setPreset(60,this)">60s</div>
+      <div class="timer-preset" onclick="setPreset(90,this)">90s</div>
+      <div class="timer-preset" onclick="setPreset(120,this)">120s</div>
+    </div>
+    <div class="timer-actions">
+      <button class="timer-btn start" id="timerStartBtn" onclick="toggleTimer()">▶ INICIAR</button>
+      <button class="timer-btn stop" onclick="closeTimer()">✕ FECHAR</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ TOPBAR ══ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <div class="topbar-logo">KODA<span class="dot">.</span>PRIME</div>
+      <div class="topbar-divider"></div>
+      <div class="topbar-date" id="topDate"></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="pill-btn icon-only" onclick="toggleDark()" id="btnDark">🌙</div>
+      <div class="pill-btn icon-only" onclick="toggleWeight()" id="btnWeight">👁</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SAVE BAR (fixed bottom) ══ -->
+<div class="save-bar">
+  <button class="btn-cta" onclick="salvar()">SALVAR PROGRESSO</button>
+</div>
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-bg-text">KODA</div>
+  <div class="hero-badge">
+    <div class="hero-badge-dot"></div>
+    <span class="hero-badge-text">Protocolo Ativo · Fase I</span>
+  </div>
+  <div class="hero-title">
+    PROJETO<br>
+    <span class="accent">KODA</span> <span class="accent2">PRIME</span>
+  </div>
+  <div class="hero-sub">Recomposição Corporal · Push Pull Legs · 5×/semana</div>
+</div>
+
+<!-- ══ APP ══ -->
+<div class="app">
+
+  <!-- STATS -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card ini">
+      <div class="stat-lbl">Início</div>
+      <div class="stat-val">103</div>
+      <div class="stat-unit">KG</div>
+    </div>
+    <div class="stat-card cur">
+      <div class="stat-lbl">Atual</div>
+      <div class="stat-val" id="dispCur">—</div>
+      <div class="stat-unit">KG</div>
+      <div class="stat-delta" id="dispDelta"></div>
+    </div>
+    <div class="stat-card goal">
+      <div class="stat-lbl">Meta</div>
+      <div class="stat-val">80</div>
+      <div class="stat-unit">KG</div>
+    </div>
+  </div>
+
+  <!-- QUOTE -->
+  <div class="quote-card">
+    <div class="quote-text" id="quoteText"></div>
+    <div class="quote-by" id="quoteBy"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-card" id="progressCard">
+    <div class="section-label">Progresso da Missão</div>
+    <div class="progress-layout">
+      <div class="progress-info">
+        <div class="track"><div class="fill" id="fillBar" style="width:0%"></div></div>
+        <div class="progress-ends"><span>103 kg</span><span>Meta: 80 kg</span></div>
+        <div class="input-field">
+          <label>PESO ATUAL</label>
+          <input type="number" id="pesoInput" placeholder="0.0" step="0.1" min="50" max="200" inputmode="decimal">
+          <span>KG</span>
+        </div>
+      </div>
+      <div class="pct-num" id="pctNum">0%</div>
+    </div>
+  </div>
+
+  <!-- CHECK-IN -->
+  <div class="checkin-card">
+    <div class="section-label">Check-in Diário</div>
+    <div class="ci-counters">
+      <div class="ci-counter orange">
+        <div class="ci-counter-num" id="ciTotal">0</div>
+        <div class="ci-counter-lbl">Treinos</div>
+      </div>
+      <div class="ci-counter lime">
+        <div class="ci-counter-num" id="ciStreak">0</div>
+        <div class="ci-counter-lbl">Dias seguidos</div>
+      </div>
+    </div>
+    <button class="checkin-btn" onclick="addCheckin()">
+      💪 &nbsp; VOCÊ IRÁ TREINAR HOJE?
+    </button>
+    <div class="ci-history" id="ciHistory"></div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-card">
+    <div class="section-label">Evolução</div>
+    <div>
+      <div class="chart-header">
+        <div class="chart-title">Frequência</div>
+        <div class="chart-sub">Treinos por semana</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="fCanvas"></canvas>
+        <div class="chart-empty" id="fEmpty"><div class="chart-empty-icon">◦</div><span>Sem dados ainda</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINING -->
+  <div class="training-card">
+    <div class="tabs-wrap">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(0)">Segunda</button>
+        <button class="tab" onclick="switchTab(1)">Terça</button>
+        <button class="tab" onclick="switchTab(2)">Quarta</button>
+        <button class="tab" onclick="switchTab(3)">Quinta</button>
+        <button class="tab" onclick="switchTab(4)">Sexta</button>
+        <button class="tab" onclick="switchTab(5)">Sábado</button>
+      </div>
+    </div>
+
+    <!-- SEGUNDA – PULL -->
+    <div class="day-panel active" id="p0">
+      <div class="day-head">
+        <div><div class="day-proto">Protocolo A · Pull</div><div class="day-name">Costas + <em>Bíceps</em></div></div>
+        <div class="cardio-chip"><label>Cardio</label>
+          <select id="c1"><option>🚶 Caminhada</option><option>🏃 Corrida</option><option>🚴 Bike</option><option>💃 Dança</option></select>
+        </div>
+      </div>
+      <div id="exList0">
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">01</span><div class="ex-body"><div class="ex-name">Puxada frontal (aberta)</div><div class="ex-desc">Pegada pronada além dos ombros. Puxe imaginando cotovelos descendo ao chão — não as mãos. Comprima escápulas na parte inferior e controle a subida em 3s.</div><div class="ex-pills"><span class="pill">Cotovelos como âncoras</span><span class="pill">Escápulas comprimidas</span><span class="pill">Excêntrica 3s</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex1" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">02</span><div class="ex-body"><div class="ex-name">Remada baixa</div><div class="ex-desc">Coluna reta, joelhos levemente flexionados. Puxe o cabo ao abdômen, cotovelos para trás. Comprima escápulas e segure 1s. Não balance o tronco.</div><div class="ex-pills"><span class="pill">Coluna neutra</span><span class="pill">Retração escapular</span><span class="pill">Core ativado</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex2" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">03</span><div class="ex-body"><div class="ex-name">Remada articulada</div><div class="ex-desc">Peito no apoio. Puxe os punhos ao abdômen comprimindo a região média das costas. Foque 100% na contração — amplitude total em cada rep.</div><div class="ex-pills"><span class="pill">Peitoral no apoio</span><span class="pill">Contração no final</span><span class="pill">Amplitude total</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex3" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">04</span><div class="ex-body"><div class="ex-name">Pulldown polia</div><div class="ex-desc">Polia alta com barra ou triângulo. Tronco levemente inclinado. Puxe até o peito abrindo o dorsal. Ótimo finalizador com alto volume.</div><div class="ex-pills"><span class="pill">Barra até o peito</span><span class="pill">Inclinação leve</span><span class="pill">Volume alto</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex4" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">05</span><div class="ex-body"><div class="ex-name">Rosca máquina</div><div class="ex-desc">Cotovelos fixos no apoio. Flexão completa até a contração máxima, descida lenta em 3s. Supine o punho na subida para ativar a cabeça curta.</div><div class="ex-pills"><span class="pill">Cotovelos fixos</span><span class="pill">Supinação</span><span class="pill">Excêntrica 3s</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex5" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">06</span><div class="ex-body"><div class="ex-name">Rosca polia baixa</div><div class="ex-desc">Cotovelos fixos ao lado do corpo. Amplitude máxima — alongamento total embaixo, contração total em cima. Excelente para densidade muscular.</div><div class="ex-pills"><span class="pill">Cotovelos imóveis</span><span class="pill">Amplitude máxima</span><span class="pill">Finalizador</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex6" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+      </div>
+    </div>
+
+    <!-- TERÇA – LEGS -->
+    <div class="day-panel" id="p1">
+      <div class="day-head">
+        <div><div class="day-proto">Protocolo B · Lower</div><div class="day-name">Perna <em>Completa</em></div></div>
+        <div class="cardio-chip"><label>Cardio</label><select id="c2"><option>🚶 Caminhada</option><option>🏃 Corrida</option><option>🚴 Bike</option><option>💃 Dança</option></select></div>
+      </div>
+      <div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">01</span><div class="ex-body"><div class="ex-name">Leg Press</div><div class="ex-desc">Pés na largura dos ombros, metade superior. Desça até 90° sem tirar o glúteo. Empurre explosivo, sem travar joelhos. Maior queimador calórico do protocolo.</div><div class="ex-pills"><span class="pill">90° mínimo</span><span class="pill">Glúteo no banco</span><span class="pill">Sem trava</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex7" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">02</span><div class="ex-body"><div class="ex-name">Hack Machine</div><div class="ex-desc">Maior ativação de quadríceps. Pés baixos e juntos para focar no vasto lateral. Profundidade total — joelhos além dos pés é seguro na máquina.</div><div class="ex-pills"><span class="pill">Pés baixos</span><span class="pill">Profundidade total</span><span class="pill">Foco no quad</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex8" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">03</span><div class="ex-body"><div class="ex-name">Extensora</div><div class="ex-desc">Joelhos alinhados ao eixo. Suba explosivo, pause 1s contraindo o quad. Desça em 4s. Isolamento completo — não balance o tronco.</div><div class="ex-pills"><span class="pill">Pausa no topo</span><span class="pill">Excêntrica 4s</span><span class="pill">Eixo alinhado</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex9" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">04</span><div class="ex-body"><div class="ex-name">Flexora</div><div class="ex-desc">Quadril pressionado contra o banco. Flexão explosiva, contração 1s, retorno lento. Pés em dorsiflexão ativa mais isquiotibiais.</div><div class="ex-pills"><span class="pill">Quadril no banco</span><span class="pill">Pausa na contração</span><span class="pill">Descida controlada</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex10" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">05</span><div class="ex-body"><div class="ex-name">Abdutora</div><div class="ex-desc">Costas apoiadas. Empurre os joelhos para fora contraindo glúteo médio. Segure 2s na abertura máxima. Essencial para estabilidade do quadril.</div><div class="ex-pills"><span class="pill">Pausa 2s</span><span class="pill">Glúteo médio</span><span class="pill">Costas no encosto</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex11" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">06</span><div class="ex-body"><div class="ex-name">Panturrilha</div><div class="ex-desc">Ponta do pé na borda — amplitude total. Calcanhar abaixo da plataforma. Pause 2s no topo. Sempre lento — panturrilha exige tempo sob tensão.</div><div class="ex-pills"><span class="pill">Amplitude máxima</span><span class="pill">Pausa no topo</span><span class="pill">Sem repique</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex12" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+      </div>
+    </div>
+
+    <!-- QUARTA – PUSH -->
+    <div class="day-panel" id="p2">
+      <div class="day-head">
+        <div><div class="day-proto">Protocolo C · Push</div><div class="day-name">Peito + Ombro + <em>Tríceps</em></div></div>
+        <div class="cardio-chip"><label>Cardio</label><select id="c3"><option>🚶 Caminhada</option><option>🏃 Corrida</option><option>🚴 Bike</option><option>💃 Dança</option></select></div>
+      </div>
+      <div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">01</span><div class="ex-body"><div class="ex-name">Supino máquina</div><div class="ex-desc">Escápula retraída e deprimida. Empurre explosivo, controle a descida em 3s. Cotovelos sem trava. Sinta o peitoral trabalhar em cada rep.</div><div class="ex-pills"><span class="pill">Escápula retraída</span><span class="pill">Excêntrica 3s</span><span class="pill">Explosivo na subida</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex13" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">02</span><div class="ex-body"><div class="ex-name">Supino inclinado máquina</div><div class="ex-desc">Foco no feixe clavicular. Mesma técnica — escápula retraída, excêntrica controlada. Ativa mais fibras do peitoral superior.</div><div class="ex-pills"><span class="pill">Peitoral superior</span><span class="pill">Escápula deprimida</span><span class="pill">Sem trava</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex14" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">03</span><div class="ex-body"><div class="ex-name">Peck Deck</div><div class="ex-desc">Cotovelos na altura dos ombros. Traga os braços à frente como se abraçasse um barril — movimento do peitoral, não do ombro. Segure 1s na contração.</div><div class="ex-pills"><span class="pill">Pausa na contração</span><span class="pill">Movimento do peito</span><span class="pill">Sem impacto</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex15" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">04</span><div class="ex-body"><div class="ex-name">Desenvolvimento máquina</div><div class="ex-desc">Punhos na altura dos ombros. Empurre sem travar cotovelos. Lombar neutra — sem arquear. Descida em 3s. Permite chegar à falha com segurança.</div><div class="ex-pills"><span class="pill">Lombar neutra</span><span class="pill">Sem trava</span><span class="pill">Descida 3s</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex16" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">05</span><div class="ex-body"><div class="ex-name">Tríceps barra</div><div class="ex-desc">Cotovelos fixos ao lado do corpo — ponto mais crítico. Extensão total, gire levemente os punhos para baixo. Sem balanço de tronco. Suba controlado.</div><div class="ex-pills"><span class="pill">Cotovelos fixos</span><span class="pill">Extensão total</span><span class="pill">Sem balanço</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex17" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">06</span><div class="ex-body"><div class="ex-name">Tríceps corda</div><div class="ex-desc">Na extensão final, abra a corda para os lados espremendo o tríceps lateral ao máximo. Maior amplitude que a barra. Finalizador ideal.</div><div class="ex-pills"><span class="pill">Abrir corda no final</span><span class="pill">Cotovelos fixos</span><span class="pill">Contração máxima</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex18" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+      </div>
+    </div>
+
+    <!-- QUINTA – PULL 2 -->
+    <div class="day-panel" id="p3">
+      <div class="day-head">
+        <div><div class="day-proto">Protocolo D · Pull</div><div class="day-name">Costas + <em>Bíceps</em></div></div>
+        <div class="cardio-chip"><label>Cardio</label><select id="c4"><option>🚶 Caminhada</option><option>🏃 Corrida</option><option>🚴 Bike</option><option>💃 Dança</option></select></div>
+      </div>
+      <div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">01</span><div class="ex-body"><div class="ex-name">Puxada frontal (aberta)</div><div class="ex-desc">Segunda sessão de pull. Supere as cargas de segunda com forma impecável. Qualidade antes de quantidade — cotovelos como âncoras.</div><div class="ex-pills"><span class="pill">Superar carga da Seg</span><span class="pill">Forma impecável</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex19" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">02</span><div class="ex-body"><div class="ex-name">Remada baixa</div><div class="ex-desc">Compare com segunda. Progrida ao menos 1 rep ou mantenha com melhor execução. Coluna neutra e retração escapular.</div><div class="ex-pills"><span class="pill">Progressão de carga</span><span class="pill">Coluna neutra</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex20" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">03</span><div class="ex-body"><div class="ex-name">Remada articulada</div><div class="ex-desc">Teste carga maior se a segunda sessão foi bem executada. Qualidade sempre antes de quantidade — peitoral no apoio.</div><div class="ex-pills"><span class="pill">Progressão incremental</span><span class="pill">Peitoral no apoio</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex21" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">04</span><div class="ex-body"><div class="ex-name">Pulldown polia</div><div class="ex-desc">Varie a pegada: supinada para mais bíceps, triângulo para mais dorsal inferior. Drop-set opcional se a energia permitir.</div><div class="ex-pills"><span class="pill">Variar pegada</span><span class="pill">Drop-set opcional</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex22" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">05</span><div class="ex-body"><div class="ex-name">Rosca máquina</div><div class="ex-desc">Compare carga com segunda. Excêntrica lenta em todas as reps — é onde acontece a maior parte do estímulo de hipertrofia.</div><div class="ex-pills"><span class="pill">Comparar com Seg</span><span class="pill">Excêntrica lenta</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex23" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">06</span><div class="ex-body"><div class="ex-name">Rosca polia baixa</div><div class="ex-desc">Finalizador. Se as cargas foram boas, faça as últimas 2 reps até a falha técnica. Amplitude máxima sempre.</div><div class="ex-pills"><span class="pill">Falha técnica final</span><span class="pill">Amplitude máxima</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex24" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+      </div>
+    </div>
+
+    <!-- SEXTA – PUSH 2 -->
+    <div class="day-panel" id="p4">
+      <div class="day-head">
+        <div><div class="day-proto">Protocolo E · Push</div><div class="day-name">Peito + Ombro + <em>Tríceps</em></div></div>
+        <div class="cardio-chip"><label>Cardio</label><select id="c5"><option>🚶 Caminhada</option><option>🏃 Corrida</option><option>🚴 Bike</option><option>💃 Dança</option></select></div>
+      </div>
+      <div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">01</span><div class="ex-body"><div class="ex-name">Supino máquina</div><div class="ex-desc">Carga igual ou maior que quarta. O peitoral já está tolerante ao volume — as últimas reps devem ser desafiadoras.</div><div class="ex-pills"><span class="pill">Carga ≥ Qua</span><span class="pill">Últimas reps difíceis</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex25" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">02</span><div class="ex-body"><div class="ex-name">Supino inclinado máquina</div><div class="ex-desc">Compare carga com quarta. Excêntrica de 3s. Fibras claviculares têm grande potencial de hipertrofia.</div><div class="ex-pills"><span class="pill">Progressão incremental</span><span class="pill">Excêntrica 3s</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex26" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">03</span><div class="ex-body"><div class="ex-name">Peck Deck</div><div class="ex-desc">Com o peitoral já aquecido a contração será mais intensa. Faça as últimas 2 reps com pausa de 2s na contração máxima.</div><div class="ex-pills"><span class="pill">Pausa 2s final</span><span class="pill">Peitoral aquecido</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex27" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">04</span><div class="ex-body"><div class="ex-name">Desenvolvimento máquina</div><div class="ex-desc">Compare carga com quarta. Se possível, adicione 1-2 reps ou 2,5kg. Lombar neutra sempre.</div><div class="ex-pills"><span class="pill">Progressão de carga</span><span class="pill">Lombar neutra</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex28" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">05</span><div class="ex-body"><div class="ex-name">Tríceps barra</div><div class="ex-desc">Na sexta o tríceps já está fadigado — reduza 5-10% se necessário mas mantenha a forma. Sem compensação de ombro.</div><div class="ex-pills"><span class="pill">Cotovelos imóveis</span><span class="pill">Reduzir carga ok</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex29" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+        <div class="ex-item" onclick="toggleEx(this)"><span class="ex-n">06</span><div class="ex-body"><div class="ex-name">Tríceps corda</div><div class="ex-desc">Finalizador semanal. Abertura máxima da corda e squeeze forçado. Permita-se chegar à falha — você merece descanso amanhã.</div><div class="ex-pills"><span class="pill">Abertura máxima</span><span class="pill">Falha técnica ok</span><span class="pill">Finalizador</span></div></div><div class="ex-right"><div class="kg-field" onclick="event.stopPropagation()"><input type="number" id="ex30" placeholder="—" inputmode="decimal"><span class="u">KG</span></div><span class="chev">›</span></div></div>
+      </div>
+    </div>
+
+    <!-- SÁBADO – CARDIO -->
+    <div class="day-panel" id="p5">
+      <div class="day-head">
+        <div><div class="day-proto">Protocolo F · Cardio Livre</div><div class="day-name"><em>Cardio</em> Ativo</div></div>
+      </div>
+      <div class="cardio-opts">
+        <div class="c-opt" onclick="selC(this,'walk')" id="co-walk"><div class="c-icon">🚶</div><div><div class="c-name">Caminhada</div><div class="c-sub">20–40 min · Ritmo confortável</div></div></div>
+        <div class="c-opt" onclick="selC(this,'run')"  id="co-run"> <div class="c-icon">🏃</div><div><div class="c-name">Corrida</div><div class="c-sub">20–40 min · Zona 2 · 65–75% FCM</div></div></div>
+        <div class="c-opt" onclick="selC(this,'bike')" id="co-bike"><div class="c-icon">🚴</div><div><div class="c-name">Bike</div><div class="c-sub">20–40 min · Ritmo constante · baixo impacto</div></div></div>
+        <div class="c-opt" onclick="selC(this,'dance')" id="co-dance"><div class="c-icon">💃</div><div><div class="c-name">Dança</div><div class="c-sub">20–40 min · Qualquer estilo · diversão garantida</div></div></div>
+      </div>
+    </div>
+
+  </div><!-- /training-card -->
+
+
+  <!-- WEEKLY SUMMARY -->
+  <div class="summary-card">
+    <div class="section-label">Resumo Semanal</div>
+    <div class="summary-grid">
+      <div class="sum-cell orange"><div class="sum-val" id="sumTrains">0</div><div class="sum-lbl">Treinos</div></div>
+      <div class="sum-cell lime">  <div class="sum-val" id="sumStreak">0</div><div class="sum-lbl">Sequência</div></div>
+      <div class="sum-cell red">   <div class="sum-val" id="sumMissed">0</div><div class="sum-lbl">Pulados</div></div>
+    </div>
+    <div class="sum-best" id="sumBestWrap">
+      <div class="sum-best-icon">🏆</div>
+      <div class="sum-best-body">
+        <div class="sum-best-title">Maior progressão da semana</div>
+        <div class="sum-best-val" id="sumBestVal">Salve um treino para ver</div>
+      </div>
+    </div>
+    <div class="sum-skipped" id="sumSkippedTxt"></div>
+  </div>
+
+
+
+  <!-- DANGER ZONE -->
+  <div class="danger-zone">
+    <div class="danger-zone-info">
+      <div class="danger-title">Resetar todos os dados</div>
+      <div class="danger-sub">Apaga treinos, check-ins e histórico permanentemente</div>
+    </div>
+    <button class="btn-danger" onclick="openReset()">🗑 RESETAR</button>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ALREADY TRAINED BANNER -->
+<div class="trained-banner" id="trainedBanner">
+  <div class="trained-banner-icon">🏆</div>
+  <div class="trained-banner-body">
+    <div class="trained-banner-title">Você já treinou hoje!</div>
+    <div class="trained-banner-sub" id="trainedBannerSub">Check-in registrado. Descanse bem.</div>
+  </div>
+  <button class="trained-banner-close" onclick="closeBanner()">✕</button>
+</div>
+
+<!-- RESET MODAL -->
+<div class="reset-overlay" id="resetOverlay">
+  <div class="reset-modal">
+    <div class="reset-modal-icon">⚠️</div>
+    <div class="reset-modal-title">RESETAR TUDO?</div>
+    <div class="reset-modal-sub">Esta ação apaga <strong>todos</strong> os seus dados:<br>check-ins, cargas, histórico de progresso.<br><br>Tem certeza que deseja continuar?</div>
+    <div class="reset-actions">
+      <button class="reset-btn cancel" onclick="closeReset()">NÃO</button>
+      <button class="reset-btn confirm" onclick="confirmReset()">SIM, RESETAR</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════
+   STORAGE
+══════════════════════════════ */
+const NS = 'kp6_';
+const G = k => localStorage.getItem(NS+k);
+const S = (k,v) => localStorage.setItem(NS+k,v);
+
+/* ══════════════════════════════
+   QUOTES
+══════════════════════════════ */
+const QUOTES = [
+  {t:"Eu nunca recuo. Eu não me arrependo. Isto é meu jeito de viver.", a:"Monkey D. Luffy — One Piece"},
+  {t:"A dor é temporária. O arrependimento dura para sempre.", a:"Rock Lee — Naruto"},
+  {t:"Se você não arrisca sua vida, não pode criar um futuro.", a:"Erwin Smith — Attack on Titan"},
+  {t:"Não há atalhos para um lugar que vale a pena ir.", a:"Izuku Midoriya — My Hero Academia"},
+  {t:"Fracassar não é vergonha. Desistir sim.", a:"Katsuki Bakugo — My Hero Academia"},
+  {t:"Quanto mais difícil o treino, mais doce é a vitória.", a:"Ippo Makunouchi — Hajime no Ippo"},
+  {t:"Enquanto você respira, nunca desista.", a:"Tanjiro Kamado — Demon Slayer"},
+  {t:"A dificuldade de ontem é o aquecimento de hoje.", a:"Guts — Berserk"},
+  {t:"Seu corpo pode suportar quase qualquer coisa. É a sua mente que você precisa convencer.", a:"Saitama — One Punch Man"},
+  {t:"Cada gota de suor é um passo a mais em direção ao seu objetivo.", a:"Yusuke Urameshi — Yu Yu Hakusho"},
+  {t:"Nunca fuja. Mostre ao mundo que você nunca desiste.", a:"Naruto Uzumaki — Naruto"},
+  {t:"O herói que vive dentro de você nunca para de lutar.", a:"All Might — My Hero Academia"},
+  {t:"Se você quer ser o melhor, você tem que ser capaz de suportar o pior.", a:"Vegeta — Dragon Ball Z"},
+  {t:"Meu poder não tem limites. E o seu também não.", a:"Son Goku — Dragon Ball Z"},
+];
+
+/* ══════════════════════════════
+   STATE
+══════════════════════════════ */
+let checkins = [];
+let isDark = true;
+let wHidden = false;
+let wC, fC; // chart instances
+
+/* ══════════════════════════════
+   BOOT
+══════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  // date
+  const d = new Date();
+  document.getElementById('topDate').textContent =
+    d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase();
+
+  // quote
+  const q = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  document.getElementById('quoteText').textContent = `"${q.t}"`;
+  document.getElementById('quoteBy').textContent = q.a;
+
+  loadAll();
+  setTimeout(() => {
+    buildWeeklySummary();
+    loadNotifSettings();
+    checkAndShowBanner();
+  }, 200);
+});
+
+/* ══════════════════════════════
+   DARK / LIGHT
+══════════════════════════════ */
+function toggleDark() {
+  isDark = !isDark;
+  document.documentElement.toggleAttribute('data-light', !isDark);
+  document.getElementById('btnDark').textContent = isDark ? '🌙' : '☀️';
+  document.getElementById('themeColor').content = isDark ? '#0c0c0e' : '#f4f2ed';
+  S('dark', isDark ? '1' : '0');
+  setTimeout(() => { drawF(); }, 60);
+}
+
+/* ══════════════════════════════
+   WEIGHT VISIBILITY
+══════════════════════════════ */
+function toggleWeight() {
+  wHidden = !wHidden;
+  document.getElementById('statsRow').classList.toggle('w-hidden', wHidden);
+  document.getElementById('progressCard').classList.toggle('w-hidden', wHidden);
+  document.getElementById('btnWeight').textContent = wHidden ? '🙈' : '👁';
+  S('wHide', wHidden ? '1' : '0');
+}
+
+/* ══════════════════════════════
+   PROGRESS
+══════════════════════════════ */
+const START = 103, TARGET = 80;
+document.getElementById('pesoInput').addEventListener('input', function () {
+  applyPeso(this.value);
+});
+
+function applyPeso(val) {
+  if (!val || isNaN(val)) return;
+  const v = parseFloat(val);
+  document.getElementById('dispCur').textContent = v.toFixed(1);
+  const p = Math.min(100, Math.max(0, ((START - v) / (START - TARGET)) * 100));
+  document.getElementById('fillBar').style.width = p.toFixed(1) + '%';
+  document.getElementById('pctNum').textContent = p.toFixed(0) + '%';
+  const delta = (START - v).toFixed(1);
+  const dEl = document.getElementById('dispDelta');
+  if (delta > 0) { dEl.textContent = '−' + delta + ' kg'; dEl.style.display = 'block'; }
+  else { dEl.style.display = 'none'; }
+}
+
+/* ══════════════════════════════
+   TABS
+══════════════════════════════ */
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('active', i === j));
+  document.querySelectorAll('.day-panel').forEach((p, j) => p.classList.toggle('active', i === j));
+}
+
+/* ══════════════════════════════
+   EXERCISES
+══════════════════════════════ */
+function toggleEx(el) { el.classList.toggle('open'); }
+
+/* ══════════════════════════════
+   CARDIO SAB
+══════════════════════════════ */
+function selC(el, key) {
+  document.querySelectorAll('.c-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel'); S('cSab', key);
+}
+
+/* ══════════════════════════════
+   CHECK-IN
+══════════════════════════════ */
+function addCheckin() {
+  const peso = document.getElementById('pesoInput').value || null;
+  const now = new Date();
+  checkins.unshift({
+    date: now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }),
+    peso, ts: now.getTime()
+  });
+  if (checkins.length > 120) checkins = checkins.slice(0, 120);
+  S('ci', JSON.stringify(checkins));
+  renderCI(); drawF();
+  showToast('💪 Treino registrado!');
+}
+
+function delCI(i) {
+  checkins.splice(i, 1);
+  S('ci', JSON.stringify(checkins));
+  renderCI(); drawF();
+}
+
+function calcStreak() {
+  if (!checkins.length) return 0;
+  let streak = 0;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  let cur = new Date(today);
+  for (let i = 0; i < checkins.length; i++) {
+    const d = new Date(checkins[i].ts); d.setHours(0, 0, 0, 0);
+    if (d.getTime() === cur.getTime()) { streak++; cur.setDate(cur.getDate() - 1); }
+    else if (i === 0 && d.getTime() < cur.getTime()) break;
+    else if (d.getTime() < cur.getTime()) break;
+  }
+  return streak;
+}
+
+function renderCI() {
+  document.getElementById('ciTotal').textContent = checkins.length;
+  document.getElementById('ciStreak').textContent = calcStreak();
+  const el = document.getElementById('ciHistory');
+  if (!checkins.length) {
+    el.innerHTML = '<div style="padding:12px 0;text-align:center;font-family:var(--font-mono);font-size:.6rem;color:var(--text3)">Clique no botão para registrar seu primeiro treino!</div>';
+    return;
+  }
+  el.innerHTML = checkins.slice(0, 15).map((c, i) => `
+    <div class="ci-row">
+      <div class="ci-dot"></div>
+      <span class="ci-date">${c.date}</span>
+      <span class="ci-lbl">Treino concluído</span>
+      ${c.peso ? `<span class="ci-kg">${parseFloat(c.peso).toFixed(1)}kg</span>` : ''}
+      <button class="ci-del" onclick="delCI(${i})">×</button>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════
+   MINI CHARTS (offline, no CDN)
+══════════════════════════════ */
+function drawCanvas(canvasId, emptyId, data, labels, type, color) {
+  const canvas = document.getElementById(canvasId);
+  const emptyEl = document.getElementById(emptyId);
+  const minPoints = type === 'line' ? 2 : 1;
+  if (!data || data.length < minPoints) { emptyEl.style.display = 'flex'; canvas.style.display = 'none'; return; }
+  emptyEl.style.display = 'none'; canvas.style.display = 'block';
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth || 260;
+  const H = 130;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+  const light = document.documentElement.hasAttribute('data-light');
+  const gridC = light ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.05)';
+  const textC = light ? '#b0a898' : '#4a4a58';
+  const pad = { t: 8, r: 8, b: 26, l: 34 };
+  const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+  const mn = Math.min(...data), mx = Math.max(...data);
+  const range = mx === mn ? 1 : mx - mn;
+  // grid lines
+  for (let i = 0; i <= 3; i++) {
+    const y = pad.t + ch * (1 - i / 3);
+    ctx.beginPath(); ctx.strokeStyle = gridC; ctx.lineWidth = 1;
+    ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + cw, y); ctx.stroke();
+    ctx.fillStyle = textC; ctx.font = `${9 * dpr / dpr}px JetBrains Mono, monospace`;
+    ctx.textAlign = 'right';
+    ctx.fillText((mn + range * i / 3).toFixed(type === 'bar' ? 0 : 1), pad.l - 4, y + 3);
+  }
+  if (type === 'line') {
+    const pts = data.map((v, i) => ({
+      x: pad.l + cw * i / (data.length - 1 || 1),
+      y: pad.t + ch * (1 - (v - mn) / range)
+    }));
+    // fill
+    const gr = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
+    gr.addColorStop(0, color + '33'); gr.addColorStop(1, color + '00');
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length - 1].x, pad.t + ch);
+    ctx.lineTo(pts[0].x, pad.t + ch); ctx.closePath();
+    ctx.fillStyle = gr; ctx.fill();
+    // line
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+    // dots + labels
+    pts.forEach((p, i) => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+      if (labels[i]) {
+        ctx.fillStyle = textC; ctx.font = `9px JetBrains Mono,monospace`;
+        ctx.textAlign = 'center'; ctx.fillText(labels[i], p.x, H - 6);
+      }
+    });
+  } else {
+    const bw = Math.max(5, (cw / data.length) * 0.55);
+    data.forEach((v, i) => {
+      const x = pad.l + cw * (i + .5) / data.length - bw / 2;
+      const bh = Math.max(2, (v - 0) / (mx || 1) * ch);
+      const y = pad.t + ch - bh;
+      ctx.fillStyle = color + '28'; ctx.beginPath(); ctx.rect(x, y, bw, bh); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(x, y, bw, bh); ctx.stroke();
+      if (labels[i]) {
+        ctx.fillStyle = textC; ctx.font = `9px JetBrains Mono,monospace`;
+        ctx.textAlign = 'center'; ctx.fillText(labels[i], x + bw / 2, H - 6);
+      }
+    });
+  }
+}
+
+function drawW() {
+  const pts = [...checkins].filter(c => c.peso).reverse();
+  drawCanvas('wCanvas', 'wEmpty',
+    pts.map(c => parseFloat(c.peso)),
+    pts.map(c => c.date.slice(0, 5)),
+    'line', '#ff5a00');
+}
+
+function drawF() {
+  const wks = {};
+  checkins.forEach(c => {
+    const d = new Date(c.ts), yr = d.getFullYear();
+    const wn = getWeek(d);
+    const k = `${yr}-${String(wn).padStart(2, '0')}`;
+    wks[k] = (wks[k] || 0) + 1;
+  });
+  const keys = Object.keys(wks).sort().slice(-8);
+  drawCanvas('fCanvas', 'fEmpty',
+    keys.map(k => wks[k]),
+    keys.map(k => 'S' + k.split('-')[1]),
+    'bar', '#a8e000');
+}
+
+function getWeek(d) {
+  const d2 = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dw = d2.getUTCDay() || 7; d2.setUTCDate(d2.getUTCDate() + 4 - dw);
+  const y1 = new Date(Date.UTC(d2.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d2 - y1) / 86400000) + 1) / 7);
+}
+
+/* ══════════════════════════════
+   SAVE / LOAD
+══════════════════════════════ */
+function salvar() {
+  for (let i = 1; i <= 30; i++) {
+    const el = document.getElementById('ex' + i);
+    if (el) S('ex' + i, el.value || '');
+  }
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('c' + i);
+    if (el) S('c' + i, el.selectedIndex);
+  }
+  const p = document.getElementById('pesoInput').value;
+  if (p) S('peso', p);
+  showToast('✓ Salvo com sucesso');
+}
+
+function loadAll() {
+  // theme
+  const dark = G('dark');
+  isDark = dark === null || dark === '1';
+  if (!isDark) {
+    document.documentElement.setAttribute('data-light', '');
+    document.getElementById('btnDark').textContent = '☀️';
+    document.getElementById('themeColor').content = '#f4f2ed';
+  }
+  // weight hidden
+  if (G('wHide') === '1') { wHidden = false; toggleWeight(); }
+  // exercises
+  for (let i = 1; i <= 30; i++) {
+    const el = document.getElementById('ex' + i), v = G('ex' + i);
+    if (el && v) el.value = v;
+  }
+  // cardio selects
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('c' + i), v = G('c' + i);
+    if (el && v !== null) el.selectedIndex = parseInt(v) || 0;
+  }
+  // cardio sab
+  const cs = G('cSab');
+  if (cs) { const el = document.getElementById('co-' + cs); if (el) el.classList.add('sel'); }
+  // peso
+  const p = G('peso');
+  if (p) { document.getElementById('pesoInput').value = p; applyPeso(p); }
+  // checkins
+  try { checkins = JSON.parse(G('ci') || '[]'); } catch (e) { checkins = []; }
+  renderCI();
+  // charts (after layout)
+  requestAnimationFrame(() => { drawF(); });
+}
+
+/* ══════════════════════════════
+   TOAST
+══════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+window.addEventListener('resize', () => {
+  clearTimeout(window._rt);
+  window._rt = setTimeout(() => { drawF(); }, 150);
+});
+
+/* ══════════════════════════════
+   REST TIMER
+══════════════════════════════ */
+let timerInterval = null;
+let timerTotal = 60;
+let timerLeft = 60;
+let timerRunning = false;
+const CIRC = 408; // 2π×65
+
+function openTimer(exName) {
+  document.getElementById('timerExName').textContent = exName || 'Exercício';
+  document.getElementById('timerNum').textContent = timerLeft;
+  document.getElementById('timerArc').style.strokeDashoffset = 0;
+  document.getElementById('timerArc').classList.remove('green');
+  document.getElementById('timerStartBtn').textContent = '▶ INICIAR';
+  document.getElementById('timerOverlay').classList.add('show');
+}
+
+function closeTimer() {
+  stopTimer();
+  document.getElementById('timerOverlay').classList.remove('show');
+}
+
+function setPreset(sec, el) {
+  document.querySelectorAll('.timer-preset').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  stopTimer();
+  timerTotal = sec; timerLeft = sec;
+  document.getElementById('timerNum').textContent = sec;
+  document.getElementById('timerArc').style.strokeDashoffset = 0;
+  document.getElementById('timerArc').classList.remove('green');
+  document.getElementById('timerStartBtn').textContent = '▶ INICIAR';
+}
+
+function toggleTimer() {
+  if (timerRunning) { stopTimer(); return; }
+  if (timerLeft <= 0) { timerLeft = timerTotal; }
+  timerRunning = true;
+  document.getElementById('timerStartBtn').textContent = '⏸ PAUSAR';
+  const arc = document.getElementById('timerArc');
+  arc.classList.remove('green');
+  timerInterval = setInterval(() => {
+    timerLeft--;
+    document.getElementById('timerNum').textContent = timerLeft;
+    const progress = (timerTotal - timerLeft) / timerTotal;
+    arc.style.strokeDashoffset = CIRC * progress;
+    if (timerLeft <= 0) {
+      clearInterval(timerInterval); timerRunning = false;
+      arc.classList.add('green');
+      document.getElementById('timerNum').textContent = '✓';
+      document.getElementById('timerStartBtn').textContent = '↺ REINICIAR';
+      timerLeft = timerTotal;
+      // vibrate if possible
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      showToast('✅ Descanse acabou! Próxima série!');
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval); timerRunning = false;
+  document.getElementById('timerStartBtn').textContent = '▶ INICIAR';
+}
+
+/* ══════════════════════════════
+   SERIES & REPS TRACKER
+  Injected into each ex-item after render
+══════════════════════════════ */
+function buildSeriesTracker(exItem, exId) {
+  // prevent double-inject
+  if (exItem.querySelector('.series-tracker')) return;
+  const exName = exItem.querySelector('.ex-name').textContent;
+  const tracker = document.createElement('div');
+  tracker.className = 'series-tracker';
+  // Load stored reps
+  const storedReps = JSON.parse(G('reps_' + exId) || '["","","",""]');
+  const storedSets = parseInt(G('sets_' + exId) || '0');
+  tracker.innerHTML = `
+    <div class="series-row">
+      <span class="series-lbl">Séries (4):</span>
+      <div class="series-sets">
+        ${[1,2,3,4].map(i => `<div class="set-dot ${storedSets >= i ? 'done' : ''}" data-s="${i}" onclick="toggleSet(this,'${exId}')"></div>`).join('')}
+      </div>
+    </div>
+    <div class="series-row">
+      <span class="series-lbl">Reps:</span>
+      <div class="reps-input-row">
+        ${[0,1,2,3].map(i => `<input class="rep-inp" type="number" placeholder="8" min="0" max="30"
+          value="${storedReps[i]}" data-ri="${i}" data-eid="${exId}"
+          oninput="saveReps('${exId}')"
+          inputmode="numeric">`).join('')}
+        <span class="rep-label">reps por série</span>
+      </div>
+    </div>
+    <div class="start-timer-btn" onclick="openTimer('${exName.replace(/'/g,"\'")}'); event.stopPropagation();">
+      ⏱ Iniciar descanso
+    </div>`;
+  exItem.querySelector('.ex-body').appendChild(tracker);
+}
+
+function toggleSet(dot, exId) {
+  event.stopPropagation();
+  const all = dot.parentElement.querySelectorAll('.set-dot');
+  const idx = parseInt(dot.dataset.s);
+  let done = 0;
+  all.forEach(d => { if (d.classList.contains('done')) done = Math.max(done, parseInt(d.dataset.s)); });
+  const newDone = done >= idx ? idx - 1 : idx;
+  all.forEach(d => d.classList.toggle('done', parseInt(d.dataset.s) <= newDone));
+  S('sets_' + exId, newDone);
+}
+
+function saveReps(exId) {
+  const inputs = document.querySelectorAll(`[data-eid="${exId}"]`);
+  const vals = Array.from(inputs).map(i => i.value);
+  S('reps_' + exId, JSON.stringify(vals));
+}
+
+/* Attach trackers to all ex-items on open */
+const _origToggleEx = window.toggleEx || function(){};
+function toggleEx(el) {
+  el.classList.toggle('open');
+  if (el.classList.contains('open')) {
+    const inp = el.querySelector('.kg-field input');
+    const exId = inp ? inp.id : 'ex_' + Math.random().toString(36).slice(2,7);
+    buildSeriesTracker(el, exId);
+  }
+}
+
+/* ══════════════════════════════
+   SAVE — extend to record history
+══════════════════════════════ */
+const _origSalvar = window.salvar;
+function salvar() {
+  // original save
+  for (let i = 1; i <= 30; i++) {
+    const el = document.getElementById('ex' + i);
+    if (el) S('ex' + i, el.value || '');
+  }
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('c' + i);
+    if (el) S('c' + i, el.selectedIndex);
+  }
+  const p = document.getElementById('pesoInput').value;
+  if (p) S('peso', p);
+
+  // record exercise history
+  const today = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  for (let i = 1; i <= 30; i++) {
+    const el = document.getElementById('ex'+i);
+    if (el && el.value) {
+      let hist = JSON.parse(G('hist_ex'+i)||'[]');
+      const ex = hist.find(h=>h.d===today);
+      if(ex) ex.v=parseFloat(el.value); else hist.push({d:today,v:parseFloat(el.value)});
+      if(hist.length>20) hist=hist.slice(-20);
+      S('hist_ex'+i, JSON.stringify(hist));
+    }
+  }
+  buildWeeklySummary();
+  showToast('✓ Salvo com sucesso');
+}
+
+/* ══════════════════════════════
+   WEEKLY SUMMARY
+══════════════════════════════ */
+function buildWeeklySummary() {
+  // Trains this week
+  const now = new Date();
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - now.getDay());
+  startOfWeek.setHours(0,0,0,0);
+  const weekCheckins = checkins.filter(c => new Date(c.ts) >= startOfWeek);
+  document.getElementById('sumTrains').textContent = weekCheckins.length;
+  document.getElementById('sumStreak').textContent = calcStreak();
+  const missed = Math.max(0, now.getDay() - weekCheckins.length);
+  document.getElementById('sumMissed').textContent = missed;
+  // Best progression
+  let best = null, bestDelta = 0;
+  for(let i=1;i<=30;i++){
+    const hist = JSON.parse(G('hist_ex'+i)||'[]');
+    if(hist.length>=2){
+      const delta = hist[hist.length-1].v - hist[hist.length-2].v;
+      if(delta > bestDelta){ bestDelta=delta; best={name:EX_NAMES_MAP['ex'+i]||'ex'+i, delta, val:hist[hist.length-1].v}; }
+    }
+  }
+  if(best){
+    document.getElementById('sumBestVal').textContent = `${best.name}: +${bestDelta.toFixed(1)}kg → ${best.val.toFixed(1)}kg`;
+  } else {
+    document.getElementById('sumBestVal').textContent = 'Salve mais treinos para ver progressão';
+  }
+  // Skipped days
+  const days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const trained = new Set(weekCheckins.map(c => new Date(c.ts).getDay()));
+  const skipped = [];
+  for(let d=0;d<now.getDay();d++) if(!trained.has(d)) skipped.push(days[d]);
+  const stxt = document.getElementById('sumSkippedTxt');
+  stxt.innerHTML = skipped.length
+    ? `Dias pulados esta semana: <span>${skipped.join(', ')}</span>`
+    : '<span style="color:var(--lime)">🏆 Nenhum dia pulado esta semana!</span>';
+}
+
+/* ══════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════ */
+let notifEnabled = false;
+let notifInterval = null;
+
+document.querySelectorAll('.notif-day').forEach(d => {
+  d.addEventListener('click', () => { d.classList.toggle('on'); saveNotifSettings(); });
+});
+
+function saveNotifSettings() {
+  const days = Array.from(document.querySelectorAll('.notif-day.on')).map(d=>d.dataset.d);
+  S('notifDays', JSON.stringify(days));
+  const nt = document.getElementById('notifTime');
+  if (nt) S('notifTime', nt.value);
+}
+
+const _notifTimeEl = document.getElementById('notifTime');
+if (_notifTimeEl) _notifTimeEl.addEventListener('change', saveNotifSettings);
+
+const NOTIF_QUOTES = [
+  {t:"Eu nunca recuo. É meu jeito de viver.", a:"Luffy — One Piece"},
+  {t:"A dor é temporária. O arrependimento dura para sempre.", a:"Rock Lee — Naruto"},
+  {t:"Seu corpo consegue suportar quase tudo. É a mente que você precisa convencer.", a:"Saitama — One Punch Man"},
+  {t:"Enquanto você respira, nunca desista.", a:"Tanjiro — Demon Slayer"},
+  {t:"Cada gota de suor é um passo a mais em direção ao seu objetivo.", a:"Yusuke — Yu Yu Hakusho"},
+  {t:"Não há atalhos para um lugar que vale a pena ir.", a:"Midoriya — My Hero Academia"},
+  {t:"A dificuldade de ontem é o aquecimento de hoje.", a:"Guts — Berserk"},
+  {t:"Hora do treino, guerreiro. O seu futuro está esperando.", a:"Vegeta — Dragon Ball Z"},
+  {t:"Levanta. Veste. Vai. Simples assim.", a:"All Might — My Hero Academia"},
+  {t:"Cada treino é uma batalha ganha contra si mesmo.", a:"Levi — Attack on Titan"},
+];
+
+function toggleNotif() {
+  if (!notifEnabled) {
+    if (!('Notification' in window)) { showToast('❌ Notificações não suportadas neste dispositivo'); return; }
+    Notification.requestPermission().then(perm => {
+      if (perm === 'granted') {
+        notifEnabled = true;
+        saveNotifSettings();
+        S('notifOn', '1');
+        updateNotifUI();
+        scheduleNotifs();
+        showToast('🔔 Lembretes ativados!');
+      } else {
+        showToast('❌ Permissão negada. Ative nas configurações do navegador.');
+      }
+    });
+  } else {
+    notifEnabled = false;
+    S('notifOn', '0');
+    clearInterval(notifInterval);
+    updateNotifUI();
+    showToast('🔕 Lembretes desativados');
+  }
+}
+
+function updateNotifUI() {
+  const dot = document.getElementById('notifDot');
+  const txt = document.getElementById('notifStatusTxt');
+  const btn = document.getElementById('notifBtn');
+  if (!dot || !txt || !btn) return;
+  dot.classList.toggle('on', notifEnabled);
+  txt.textContent = notifEnabled ? 'Lembretes ativos — você vai ser avisado!' : 'Lembretes desativados';
+  btn.textContent = notifEnabled ? '🔕 DESATIVAR LEMBRETES' : '🔔 ATIVAR LEMBRETES';
+  btn.classList.toggle('active', notifEnabled);
+}
+
+function scheduleNotifs() {
+  clearInterval(notifInterval);
+  notifInterval = setInterval(() => {
+    if (!notifEnabled) return;
+    const now = new Date();
+    const ntEl = document.getElementById('notifTime');
+    if (!ntEl) return;
+    const [hh, mm] = ntEl.value.split(':').map(Number);
+    const days = JSON.parse(G('notifDays') || '[]');
+    if (now.getHours()===hh && now.getMinutes()===mm && days.includes(String(now.getDay()))) {
+      const q = NOTIF_QUOTES[Math.floor(Math.random()*NOTIF_QUOTES.length)];
+      new Notification('💪 KODA PRIME — Hora do Treino!', {
+        body: `"${q.t}" — ${q.a}`,
+        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="%23ff5a00"/><text y="22" x="6" font-size="20">💪</text></svg>'
+      });
+    }
+  }, 60000);
+}
+
+function loadNotifSettings() {
+  notifEnabled = G('notifOn') === '1' && Notification.permission === 'granted';
+  const savedTime = G('notifTime');
+  const ntEl = document.getElementById('notifTime');
+  if (savedTime && ntEl) ntEl.value = savedTime;
+  const savedDays = JSON.parse(G('notifDays') || 'null');
+  if (savedDays) {
+    document.querySelectorAll('.notif-day').forEach(d => {
+      d.classList.toggle('on', savedDays.includes(d.dataset.d));
+    });
+  }
+  updateNotifUI();
+  if (notifEnabled) scheduleNotifs();
+}
+
+/* ══════════════════════════════
+   ALREADY TRAINED TODAY BANNER
+══════════════════════════════ */
+function todayKey() {
+  return new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+}
+
+function alreadyTrainedToday() {
+  return checkins.length > 0 && checkins[0].date === todayKey();
+}
+
+function checkAndShowBanner() {
+  if (!alreadyTrainedToday()) return;
+  const c = checkins[0];
+  const sub = c.peso
+    ? `Check-in às ${new Date(c.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${parseFloat(c.peso).toFixed(1)} kg`
+    : `Check-in às ${new Date(c.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+  document.getElementById('trainedBannerSub').textContent = sub;
+  setTimeout(() => {
+    document.getElementById('trainedBanner').classList.add('show');
+    setTimeout(() => document.getElementById('trainedBanner').classList.remove('show'), 5000);
+  }, 800);
+}
+
+function closeBanner() {
+  document.getElementById('trainedBanner').classList.remove('show');
+}
+
+/* Block duplicate checkin + update addCheckin */
+const _origAddCheckin = window.addCheckin;
+function addCheckin() {
+  if (alreadyTrainedToday()) {
+    showToast('✅ Você já fez check-in hoje!');
+    document.getElementById('trainedBanner').classList.add('show');
+    setTimeout(() => document.getElementById('trainedBanner').classList.remove('show'), 4000);
+    return;
+  }
+  const peso = document.getElementById('pesoInput').value || null;
+  const now = new Date();
+  checkins.unshift({
+    date: todayKey(),
+    peso, ts: now.getTime()
+  });
+  if (checkins.length > 120) checkins = checkins.slice(0, 120);
+  S('ci', JSON.stringify(checkins));
+  renderCI(); drawF();
+  showToast('💪 Treino registrado!');
+  buildWeeklySummary();
+}
+
+/* ══════════════════════════════
+   RESET SEM SENHA
+══════════════════════════════ */
+function openReset() {
+  document.getElementById('resetOverlay').classList.add('show');
+}
+
+function closeReset() {
+  document.getElementById('resetOverlay').classList.remove('show');
+}
+
+function confirmReset() {
+  localStorage.clear();
+  checkins = [];
+  closeReset();
+  showToast('🗑 Todos os dados foram apagados');
+  setTimeout(() => location.reload(), 1500);
+}
+
+// close reset on overlay click
+document.getElementById('resetOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeReset();
+});
+
+
+</script>
+</body>
+</html>
