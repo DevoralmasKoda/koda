@@ -121,14 +121,11 @@ body {
 
 /* ── FIXED SAVE BAR ── */
 .save-bar {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  z-index: 500;
-  padding: 12px 18px;
-  background: rgba(12,12,14,.92);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-top: 1px solid var(--border);
+  position: static;
+  padding: 12px 18px 20px;
+  background: transparent;
   display: flex; justify-content: center;
+  max-width: 680px; margin: 0 auto;
 }
 [data-light] .save-bar { background: rgba(244,242,237,.94); }
 .btn-cta {
@@ -151,7 +148,7 @@ body {
 ══════════════════════════════════════════ */
 .hero {
   max-width: 680px; margin: 0 auto;
-  padding: 48px 18px 0;
+  padding: 86px 18px 100px;
   position: relative;
   overflow: hidden;
 }
@@ -844,7 +841,7 @@ body {
   .hero { padding: 56px 24px 0; }
   .app { padding: 24px 24px 110px; gap: 16px; }
   .topbar-inner { padding: 0 24px; }
-  .save-bar { padding: 14px 24px; }
+  .btn-cta { height: 52px; font-size: .78rem; }
   .hero-title { font-size: 5.5rem; }
 }
 
@@ -1165,6 +1162,353 @@ body {
 }
 .sum-skipped span { color: var(--red); }
 
+/* ══════════════════════════════════════════
+   MAIN NAV
+══════════════════════════════════════════ */
+.main-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+  display: flex; background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+  padding: 0 16px; gap: 4px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.main-nav-btn {
+  flex: 1; background: none; border: none; cursor: pointer;
+  font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em;
+  color: var(--text2); padding: 12px 4px;
+  border-top: 2px solid transparent;
+  border-bottom: none;
+  transition: color .2s, border-color .2s;
+}
+.main-nav-btn.active {
+  color: var(--orange);
+  border-top-color: var(--orange);
+}
+
+/* ══════════════════════════════════════════
+   BIO IMPEDÂNCIA PAGE — v3 PREMIUM
+══════════════════════════════════════════ */
+.bio-page {
+  padding-top: 72px; padding-bottom: 90px;
+  max-width: 500px; margin: 0 auto;
+  padding-left: 16px; padding-right: 16px;
+}
+
+/* ── PAGE HEADER ── */
+.bio-page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+}
+.bio-page-label {
+  font-family: var(--font-mono);
+  font-size: .55rem; letter-spacing: .22em;
+  color: var(--orange); text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px;
+}
+.bio-page-label::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
+  animation: glow 2s ease infinite;
+}
+.bio-page-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem; font-weight: 900;
+  color: var(--text); letter-spacing: -.02em;
+  line-height: 1; margin-top: 4px;
+}
+.bio-page-date {
+  font-family: var(--font-mono);
+  font-size: .58rem; color: var(--text3);
+  margin-top: 2px;
+}
+.bio-add-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px;
+  background: linear-gradient(135deg, var(--orange), var(--orange2));
+  border: none; border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: .6rem; font-weight: 600;
+  letter-spacing: .08em; color: #fff;
+  cursor: pointer; transition: all .18s;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(255,90,0,.35);
+}
+.bio-add-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,90,0,.45); }
+
+/* ── HERO CARD ── */
+.bio-hero-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-bottom: 12px;
+  position: relative; overflow: hidden;
+}
+.bio-hero-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--orange) 0%, var(--orange2) 60%, transparent 100%);
+}
+/* silhouette column */
+.bio-silhouette-col {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  position: relative;
+}
+.bio-body-img {
+  width: 130px; height: auto;
+  /* Black bg: screen mode drops it, leaving only the orange figure */
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 16px rgba(255,130,0,.55));
+}
+[data-light] .bio-body-img {
+  /* In light mode: lighten drops black bg */
+  mix-blend-mode: multiply;
+  filter: invert(1) drop-shadow(0 0 12px rgba(255,130,0,.4));
+}
+.bio-weight-pill {
+  background: linear-gradient(135deg, var(--orange), var(--orange2));
+  border-radius: 100px; padding: 4px 12px;
+  font-family: var(--font-display);
+  font-size: .72rem; font-weight: 900;
+  color: #fff; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(255,90,0,.4);
+  letter-spacing: -.01em;
+}
+/* metrics column */
+.bio-metrics-col { display: flex; flex-direction: column; gap: 10px; }
+.bio-primary-row { display: flex; align-items: baseline; gap: 6px; }
+.bio-primary-num {
+  font-family: var(--font-display);
+  font-size: 2.6rem; font-weight: 900;
+  color: var(--text); letter-spacing: -.04em; line-height: 1;
+}
+.bio-primary-unit {
+  font-family: var(--font-mono);
+  font-size: .7rem; color: var(--text3);
+  letter-spacing: .08em;
+}
+.bio-primary-delta {
+  font-family: var(--font-mono);
+  font-size: .6rem; color: var(--lime);
+  margin-left: auto;
+}
+/* KPI grid 2×2 */
+.bio-kpi-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.bio-kpi {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 10px;
+  position: relative; overflow: hidden;
+}
+.bio-kpi::before {
+  content: '';
+  position: absolute; top: 0; left: 0; width: 3px; height: 100%;
+  border-radius: 0 0 0 10px;
+}
+.bio-kpi.gordura::before { background: #ff3b3b; }
+.bio-kpi.musculo::before { background: var(--lime); }
+.bio-kpi.agua::before    { background: #44aaff; }
+.bio-kpi.prot::before    { background: #ff8c42; }
+.bio-kpi-val {
+  font-family: var(--font-display);
+  font-size: 1.15rem; font-weight: 900;
+  letter-spacing: -.02em; line-height: 1;
+}
+.bio-kpi.gordura .bio-kpi-val { color: #ff3b3b; }
+.bio-kpi.musculo .bio-kpi-val { color: var(--lime2); }
+.bio-kpi.agua    .bio-kpi-val { color: #44aaff; }
+.bio-kpi.prot    .bio-kpi-val { color: #ff8c42; }
+.bio-kpi-lbl {
+  font-family: var(--font-mono);
+  font-size: .46rem; color: var(--text3);
+  letter-spacing: .08em; text-transform: uppercase;
+  margin-top: 3px;
+}
+/* composition bars */
+.bio-comp-bars { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+.bio-comp-row { display: flex; align-items: center; gap: 7px; }
+.bio-comp-icon { font-size: .75rem; width: 16px; text-align: center; flex-shrink: 0; }
+.bio-comp-track { flex: 1; height: 6px; background: var(--surface3); border-radius: 100px; overflow: hidden; }
+.bio-comp-fill { height: 100%; border-radius: 100px; transition: width 1.4s cubic-bezier(.22,1,.36,1); }
+.fill-agua { background: linear-gradient(90deg, #2288dd, #55bbff); }
+.fill-gord { background: linear-gradient(90deg, #cc2222, #ff5555); }
+.fill-mus  { background: linear-gradient(90deg, #6aaa00, var(--lime2)); }
+.fill-osso { background: linear-gradient(90deg, #cc6600, var(--orange2)); }
+.bio-comp-pct {
+  font-family: var(--font-mono); font-size: .5rem;
+  color: var(--text2); width: 32px; text-align: right; flex-shrink: 0;
+}
+
+/* ── SECTION CARDS ── */
+.bio-section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px;
+  margin-bottom: 10px;
+}
+.bio-sec-title {
+  font-family: var(--font-mono);
+  font-size: .54rem; letter-spacing: .18em;
+  color: var(--text3); text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.bio-sec-title-icon { font-size: .85rem; }
+.bio-sec-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* metric row */
+.bio-metric-row {
+  display: flex; align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border2);
+  gap: 8px;
+}
+.bio-metric-row:last-child { border-bottom: none; }
+.bio-metric-icon { font-size: .85rem; flex-shrink: 0; width: 22px; text-align: center; }
+.bio-metric-label {
+  flex: 1; font-family: var(--font-body);
+  font-size: .72rem; color: var(--text2); line-height: 1.2;
+}
+.bio-metric-val {
+  font-family: var(--font-mono);
+  font-size: .9rem; font-weight: 600;
+  color: var(--text); white-space: nowrap;
+}
+.bio-metric-unit {
+  font-family: var(--font-mono);
+  font-size: .5rem; color: var(--text3);
+  margin-left: 2px; margin-right: 4px;
+}
+.bio-metric-badge {
+  font-family: var(--font-mono);
+  font-size: .5rem; letter-spacing: .04em;
+  border-radius: 20px; padding: 3px 8px;
+  white-space: nowrap; flex-shrink: 0;
+  min-width: 62px; text-align: center;
+}
+.badge-obeso   { background: rgba(255,59,59,.15);  color: #ff5050; border: 1px solid rgba(255,59,59,.2); }
+.badge-grave   { background: rgba(200,0,0,.18);     color: #ff2020; border: 1px solid rgba(200,0,0,.25); }
+.badge-saudavel{ background: rgba(168,224,0,.15);   color: var(--lime2); border: 1px solid rgba(168,224,0,.2); }
+.badge-otimo   { background: rgba(255,90,0,.13);    color: var(--orange2); border: 1px solid rgba(255,90,0,.2); }
+.badge-excelente{ background: rgba(80,200,80,.15);  color: #60dd60; border: 1px solid rgba(80,200,80,.2); }
+.badge-baixo   { background: rgba(255,200,0,.13);   color: #ffcc00; border: 1px solid rgba(255,200,0,.2); }
+.badge-alto    { background: rgba(100,220,100,.13); color: #80ee80; border: 1px solid rgba(100,220,100,.2); }
+.badge-neutro  { background: var(--surface2); color: var(--text3); border: 1px solid var(--border); }
+
+/* ── ANALYSIS BOX ── */
+.bio-analysis-box {
+  background: linear-gradient(135deg, rgba(255,59,59,.07), rgba(255,90,0,.04));
+  border: 1px solid rgba(255,59,59,.18);
+  border-radius: 12px; padding: 14px 16px;
+  margin-top: 4px;
+}
+.bio-analysis-title {
+  font-family: var(--font-display);
+  font-size: .65rem; font-weight: 700;
+  color: #ff5050; letter-spacing: .06em; margin-bottom: 6px;
+}
+.bio-analysis-text {
+  font-family: var(--font-body);
+  font-size: .72rem; color: var(--text2); line-height: 1.65;
+}
+/* meta goal row */
+.bio-goal-row {
+  display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+}
+.bio-goal-chip {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; flex: 1; min-width: 120px;
+}
+.bio-goal-icon { font-size: .9rem; }
+.bio-goal-body {}
+.bio-goal-lbl { font-family: var(--font-mono); font-size: .48rem; color: var(--text3); letter-spacing: .08em; text-transform: uppercase; }
+.bio-goal-val { font-family: var(--font-mono); font-size: .72rem; font-weight: 600; }
+.bio-goal-val.perder { color: #ff5050; }
+.bio-goal-val.ganhar { color: var(--lime2); }
+
+/* ── HISTÓRICO ── */
+.bio-hist-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px;
+  margin-bottom: 10px;
+}
+.bio-hist-empty {
+  font-family: var(--font-mono); font-size: .62rem; color: var(--text3);
+  text-align: center; padding: 20px 0; line-height: 1.9;
+}
+.bio-hist-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; margin-bottom: 6px;
+  cursor: pointer; transition: all .15s; animation: fadeRow .2s ease;
+}
+.bio-hist-item:hover { border-color: var(--orange); }
+.bio-hist-item.selected { border-color: var(--orange); background: var(--orange3); }
+.bio-hist-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+.bio-hist-date { font-family: var(--font-mono); font-size: .6rem; color: var(--text2); }
+.bio-hist-delta { font-family: var(--font-mono); font-size: .52rem; }
+.bio-hist-weight { font-family: var(--font-display); font-size: .8rem; font-weight: 700; color: var(--orange); margin-left: auto; }
+.bio-hist-del { background: none; border: none; color: var(--text3); cursor: pointer; font-size: .8rem; padding: 2px 5px; border-radius: 4px; transition: color .15s; }
+.bio-hist-del:hover { color: var(--red); }
+
+/* ── MODAL ── */
+.bio-modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 950;
+  background: rgba(0,0,0,.82);
+  backdrop-filter: blur(16px);
+  align-items: flex-start; justify-content: center;
+  overflow-y: auto; padding: 20px 16px;
+}
+.bio-modal-overlay.show { display: flex; }
+.bio-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--orange);
+  border-radius: 18px;
+  width: min(440px, 100%); margin: auto;
+  animation: modalIn .22s cubic-bezier(.34,1.56,.64,1);
+}
+.bio-modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px 14px; border-bottom: 1px solid var(--border);
+}
+.bio-modal-title { font-family: var(--font-display); font-size: .78rem; font-weight: 900; letter-spacing: .08em; color: var(--orange); }
+.bio-modal-close { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: .8rem; color: var(--text3); cursor: pointer; transition: all .15s; }
+.bio-modal-close:hover { color: var(--red); border-color: var(--red); }
+.bio-modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; max-height: 62vh; overflow-y: auto; }
+.bio-modal-section { font-family: var(--font-mono); font-size: .54rem; letter-spacing: .14em; color: var(--orange); text-transform: uppercase; margin-top: 10px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,90,0,.2); }
+.bio-form-row { display: flex; align-items: center; gap: 10px; }
+.bio-form-row label { font-family: var(--font-mono); font-size: .6rem; color: var(--text2); width: 155px; flex-shrink: 0; }
+.bio-form-row input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-xs); padding: 8px 10px; font-family: var(--font-mono); font-size: .78rem; color: var(--orange); outline: none; transition: border-color .15s; }
+.bio-form-row input:focus { border-color: var(--orange); background: var(--surface3); }
+.bio-form-row input[type=date],.bio-form-row input[type=time] { color: var(--text); }
+.bio-modal-footer { display: flex; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border); }
+.bio-modal-cancel { flex: 1; padding: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; font-family: var(--font-display); font-size: .68rem; font-weight: 700; letter-spacing: .08em; color: var(--text2); cursor: pointer; transition: all .18s; }
+.bio-modal-cancel:hover { border-color: var(--text3); color: var(--text); }
+.bio-modal-save { flex: 2; padding: 12px; background: linear-gradient(135deg, var(--orange), var(--orange2)); border: none; border-radius: 10px; font-family: var(--font-display); font-size: .68rem; font-weight: 700; letter-spacing: .08em; color: #fff; cursor: pointer; transition: all .18s; box-shadow: 0 4px 16px rgba(255,90,0,.3); }
+.bio-modal-save:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,90,0,.45); }
+
+/* legacy compat */
+.bio-status.obeso   { background: rgba(255,59,59,.15); color: #ff3b3b; }
+.bio-status.saudavel{ background: rgba(168,224,0,.15); color: var(--lime2); }
+.bio-status.otimo   { background: rgba(255,90,0,.15);  color: var(--orange2); }
+.bio-status.baixo   { background: rgba(255,200,0,.13); color: #ffcc00; }
+.bio-status.alto    { background: rgba(168,224,0,.13); color: var(--lime); }
+.bio-status.grave   { background: rgba(255,0,0,.2);    color: #ff2222; }
+
 </style>
 </head>
 <body>
@@ -1213,13 +1557,15 @@ body {
   </div>
 </div>
 
-<!-- ══ SAVE BAR (fixed bottom) ══ -->
-<div class="save-bar">
-  <button class="btn-cta" onclick="salvar()">SALVAR PROGRESSO</button>
+
+<!-- ══ MAIN NAV ══ -->
+<div class="main-nav">
+  <button class="main-nav-btn active" id="navHome" onclick="switchPage('home')">🏠 Treino</button>
+  <button class="main-nav-btn" id="navBio" onclick="switchPage('bio')">📊 Bio Imp.</button>
 </div>
 
 <!-- ══ HERO ══ -->
-<div class="hero">
+<div class="hero" id="pageHome">
   <div class="hero-bg-text">KODA</div>
   <div class="hero-badge">
     <div class="hero-badge-dot"></div>
@@ -1233,7 +1579,7 @@ body {
 </div>
 
 <!-- ══ APP ══ -->
-<div class="app">
+<div class="app" id="appHome">
 
   <!-- STATS -->
   <div class="stats-row" id="statsRow">
@@ -1452,7 +1798,296 @@ body {
     <button class="btn-danger" onclick="openReset()">🗑 RESETAR</button>
   </div>
 
+  <div class="save-bar">
+    <button class="btn-cta" onclick="salvar()">SALVAR PROGRESSO</button>
+  </div>
+
 </div><!-- /app -->
+
+<!-- ══ BIO IMPEDÂNCIA PAGE ══ -->
+<div class="bio-page" id="pageBio" style="display:none">
+
+  <!-- PAGE HEADER -->
+  <div class="bio-page-header">
+    <div>
+      <div class="bio-page-label">Bio Impedância · Análise Corporal</div>
+      <div class="bio-page-title">COMPOSIÇÃO</div>
+      <div class="bio-page-date" id="bioDateDisplay">—</div>
+    </div>
+    <button class="bio-add-btn" onclick="openBioModal()">+ Novo Registro</button>
+  </div>
+
+  <!-- HERO CARD -->
+  <div class="bio-hero-card">
+    <!-- Métricas -->
+    <div class="bio-metrics-col">
+      <!-- peso grande -->
+      <div>
+        <div class="bio-primary-row">
+          <div class="bio-primary-num" id="bPeso">—</div>
+          <div class="bio-primary-unit">kg</div>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:.5rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-top:2px">Peso Total</div>
+      </div>
+
+      <!-- KPIs 2×2 -->
+      <div class="bio-kpi-grid">
+        <div class="bio-kpi gordura">
+          <div class="bio-kpi-val" id="bGordPct">—</div>
+          <div class="bio-kpi-lbl">Gordura %</div>
+        </div>
+        <div class="bio-kpi musculo">
+          <div class="bio-kpi-val" id="bMusPct">—</div>
+          <div class="bio-kpi-lbl">Músculo %</div>
+        </div>
+        <div class="bio-kpi agua">
+          <div class="bio-kpi-val" id="bAguaPct">—</div>
+          <div class="bio-kpi-lbl">Água %</div>
+        </div>
+        <div class="bio-kpi prot">
+          <div class="bio-kpi-val" id="bIMC">—</div>
+          <div class="bio-kpi-lbl">IMC</div>
+        </div>
+      </div>
+
+      <!-- barras de composição -->
+      <div class="bio-comp-bars">
+        <div class="bio-comp-row">
+          <span class="bio-comp-icon">💧</span>
+          <div class="bio-comp-track"><div class="bio-comp-fill fill-agua" id="barAgua" style="width:0%"></div></div>
+          <span class="bio-comp-pct" id="bvAgua">—</span>
+        </div>
+        <div class="bio-comp-row">
+          <span class="bio-comp-icon">🧈</span>
+          <div class="bio-comp-track"><div class="bio-comp-fill fill-gord" id="barGord" style="width:0%"></div></div>
+          <span class="bio-comp-pct" id="bvGord">—</span>
+        </div>
+        <div class="bio-comp-row">
+          <span class="bio-comp-icon">💪</span>
+          <div class="bio-comp-track"><div class="bio-comp-fill fill-mus" id="barMus" style="width:0%"></div></div>
+          <span class="bio-comp-pct" id="bvMus">—</span>
+        </div>
+        <div class="bio-comp-row">
+          <span class="bio-comp-icon">🦴</span>
+          <div class="bio-comp-track"><div class="bio-comp-fill fill-osso" id="barOsso" style="width:0%"></div></div>
+          <span class="bio-comp-pct" id="bvOsso">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METAS (análise clínica) -->
+  <div class="bio-analysis-box">
+    <div class="bio-analysis-title">⚠️ Obesidade Grau I — Atenção e Controle</div>
+    <div class="bio-analysis-text" id="bioAnalysisText">A partir de agora, mantenha o treino de força e aeróbico, controle sua dieta e monitore seus dados regularmente.</div>
+    <div class="bio-goal-row">
+      <div class="bio-goal-chip">
+        <div class="bio-goal-icon">⚖️</div>
+        <div class="bio-goal-body">
+          <div class="bio-goal-lbl">Gordura a perder</div>
+          <div class="bio-goal-val perder" id="bioGoalGord">— kg</div>
+        </div>
+      </div>
+      <div class="bio-goal-chip">
+        <div class="bio-goal-icon">💪</div>
+        <div class="bio-goal-body">
+          <div class="bio-goal-lbl">Músculo a ganhar</div>
+          <div class="bio-goal-val ganhar" id="bioGoalMus">+ — kg</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO: Composição Corporal -->
+  <div class="bio-section-card">
+    <div class="bio-sec-title"><span class="bio-sec-title-icon">⚖️</span> Composição Corporal</div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">⚖️</span>
+      <span class="bio-metric-label">Peso</span>
+      <span class="bio-metric-val" id="d_peso">—</span><span class="bio-metric-unit">kg</span>
+      <span class="bio-metric-badge" id="s_peso"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">📐</span>
+      <span class="bio-metric-label">IMC</span>
+      <span class="bio-metric-val" id="d_imc">—</span><span class="bio-metric-unit"></span>
+      <span class="bio-metric-badge" id="s_imc"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🧈</span>
+      <span class="bio-metric-label">Gordura</span>
+      <span class="bio-metric-val" id="d_gord_pct">—</span><span class="bio-metric-unit">%</span>
+      <span class="bio-metric-badge" id="s_gord"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🧈</span>
+      <span class="bio-metric-label">Peso de Gordura</span>
+      <span class="bio-metric-val" id="d_gord_kg">—</span><span class="bio-metric-unit">kg</span>
+      <span class="bio-metric-badge" id="s_gord_kg"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🫀</span>
+      <span class="bio-metric-label">Gordura Visceral</span>
+      <span class="bio-metric-val" id="d_visc">—</span><span class="bio-metric-unit"></span>
+      <span class="bio-metric-badge" id="s_visc"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">⚠️</span>
+      <span class="bio-metric-label">Grau de Obesidade</span>
+      <span class="bio-metric-val" id="d_obeso">—</span><span class="bio-metric-unit">%</span>
+      <span class="bio-metric-badge" id="s_obeso"></span>
+    </div>
+  </div>
+
+  <!-- SEÇÃO: Massa Muscular -->
+  <div class="bio-section-card">
+    <div class="bio-sec-title"><span class="bio-sec-title-icon">💪</span> Massa Muscular</div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">💪</span>
+      <span class="bio-metric-label">% Músculo Esquelético</span>
+      <span class="bio-metric-val" id="d_mus_pct">—</span><span class="bio-metric-unit">%</span>
+      <span class="bio-metric-badge" id="s_mus_pct"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🦾</span>
+      <span class="bio-metric-label">Peso Muscular Esq.</span>
+      <span class="bio-metric-val" id="d_mus_kg">—</span><span class="bio-metric-unit">kg</span>
+      <span class="bio-metric-badge" id="s_mus_kg"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">📊</span>
+      <span class="bio-metric-label">Registro Massa Musc.</span>
+      <span class="bio-metric-val" id="d_reg_mus">—</span><span class="bio-metric-unit">%</span>
+      <span class="bio-metric-badge" id="s_reg_mus"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🏋️</span>
+      <span class="bio-metric-label">Peso Massa Muscular</span>
+      <span class="bio-metric-val" id="d_mus_total">—</span><span class="bio-metric-unit">kg</span>
+      <span class="bio-metric-badge" id="s_mus_total"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🧬</span>
+      <span class="bio-metric-label">LBM — Massa Magra</span>
+      <span class="bio-metric-val" id="d_lbm">—</span><span class="bio-metric-unit">kg</span>
+      <span class="bio-metric-badge" id="s_lbm"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🥩</span>
+      <span class="bio-metric-label">Proteína</span>
+      <span class="bio-metric-val" id="d_prot">—</span><span class="bio-metric-unit">%</span>
+      <span class="bio-metric-badge" id="s_prot"></span>
+    </div>
+  </div>
+
+  <!-- SEÇÃO: Hidratação & Ossos -->
+  <div class="bio-section-card">
+    <div class="bio-sec-title"><span class="bio-sec-title-icon">💧</span> Hidratação &amp; Ossos</div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">💧</span>
+      <span class="bio-metric-label">Água</span>
+      <span class="bio-metric-val" id="d_agua_pct">—</span><span class="bio-metric-unit">%</span>
+      <span class="bio-metric-badge" id="s_agua"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🌊</span>
+      <span class="bio-metric-label">Peso da Água</span>
+      <span class="bio-metric-val" id="d_agua_kg">—</span><span class="bio-metric-unit">kg</span>
+      <span class="bio-metric-badge" id="s_agua_kg"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🦴</span>
+      <span class="bio-metric-label">Ossos</span>
+      <span class="bio-metric-val" id="d_osso">—</span><span class="bio-metric-unit">kg</span>
+      <span class="bio-metric-badge" id="s_osso"></span>
+    </div>
+  </div>
+
+  <!-- SEÇÃO: Metabolismo -->
+  <div class="bio-section-card">
+    <div class="bio-sec-title"><span class="bio-sec-title-icon">🔥</span> Metabolismo &amp; Saúde</div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🔥</span>
+      <span class="bio-metric-label">Metabolismo Basal</span>
+      <span class="bio-metric-val" id="d_metab">—</span><span class="bio-metric-unit">kcal</span>
+      <span class="bio-metric-badge" id="s_metab"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🧪</span>
+      <span class="bio-metric-label">Ácido Metabólico</span>
+      <span class="bio-metric-val" id="d_acido_met">—</span><span class="bio-metric-unit"></span>
+      <span class="bio-metric-badge" id="s_acido_met"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">🫁</span>
+      <span class="bio-metric-label">Ácido Real</span>
+      <span class="bio-metric-val" id="d_acido_real">—</span><span class="bio-metric-unit"></span>
+      <span class="bio-metric-badge" id="s_acido_real"></span>
+    </div>
+    <div class="bio-metric-row">
+      <span class="bio-metric-icon">📏</span>
+      <span class="bio-metric-label">Altura</span>
+      <span class="bio-metric-val" id="d_altura">—</span><span class="bio-metric-unit">cm</span>
+      <span class="bio-metric-badge badge-neutro" id="s_altura"></span>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="bio-hist-card">
+    <div class="bio-sec-title"><span class="bio-sec-title-icon">📅</span> Histórico de Medições</div>
+    <div id="bioHistList">
+      <div class="bio-hist-empty">Nenhum registro.<br>Toque em <strong>+ Novo Registro</strong> para começar.</div>
+    </div>
+  </div>
+
+  <div style="height:90px"></div>
+</div>
+
+<!-- ══ BIO MODAL ══ -->
+<div class="bio-modal-overlay" id="bioModalOverlay">
+  <div class="bio-modal">
+    <div class="bio-modal-header">
+      <div class="bio-modal-title">📊 NOVO REGISTRO BIO</div>
+      <button class="bio-modal-close" onclick="closeBioModal()">✕</button>
+    </div>
+    <div class="bio-modal-body">
+      <div class="bio-modal-section">📅 Identificação</div>
+      <div class="bio-form-row"><label>Data</label><input type="date" id="bfData"></div>
+      <div class="bio-form-row"><label>Hora</label><input type="time" id="bfHora"></div>
+
+      <div class="bio-modal-section">⚖️ Peso & Composição</div>
+      <div class="bio-form-row"><label>Peso (kg)</label><input type="number" id="bfPeso" step="0.01" placeholder="103.25"></div>
+      <div class="bio-form-row"><label>IMC</label><input type="number" id="bfIMC" step="0.1" placeholder="36.6"></div>
+      <div class="bio-form-row"><label>Gordura (%)</label><input type="number" id="bfGordPct" step="0.1" placeholder="35.5"></div>
+      <div class="bio-form-row"><label>Peso de Gordura (kg)</label><input type="number" id="bfGordKg" step="0.1" placeholder="36.7"></div>
+      <div class="bio-form-row"><label>Gordura Visceral</label><input type="number" id="bfVisc" step="0.1" placeholder="24.0"></div>
+      <div class="bio-form-row"><label>Obesidade (%)</label><input type="number" id="bfObeso" step="0.1" placeholder="67.6"></div>
+
+      <div class="bio-modal-section">💪 Massa Muscular</div>
+      <div class="bio-form-row"><label>Músculo Esq. (%)</label><input type="number" id="bfMusPct" step="0.1" placeholder="31.7"></div>
+      <div class="bio-form-row"><label>Músculo Esq. (kg)</label><input type="number" id="bfMusKg" step="0.01" placeholder="32.7"></div>
+      <div class="bio-form-row"><label>Reg. Massa Musc. (%)</label><input type="number" id="bfRegMus" step="0.1" placeholder="62.0"></div>
+      <div class="bio-form-row"><label>Peso Massa Musc. (kg)</label><input type="number" id="bfMusTotal" step="0.1" placeholder="64.0"></div>
+      <div class="bio-form-row"><label>LBM / Massa Magra (kg)</label><input type="number" id="bfLBM" step="0.01" placeholder="66.55"></div>
+      <div class="bio-form-row"><label>Proteína (%)</label><input type="number" id="bfProt" step="0.1" placeholder="13.1"></div>
+
+      <div class="bio-modal-section">💧 Hidratação & Ossos</div>
+      <div class="bio-form-row"><label>Água (%)</label><input type="number" id="bfAguaPct" step="0.1" placeholder="48.8"></div>
+      <div class="bio-form-row"><label>Peso da Água (kg)</label><input type="number" id="bfAguaKg" step="0.1" placeholder="50.4"></div>
+      <div class="bio-form-row"><label>Ossos (kg)</label><input type="number" id="bfOsso" step="0.01" placeholder="2.58"></div>
+
+      <div class="bio-modal-section">🔥 Metabolismo</div>
+      <div class="bio-form-row"><label>Metabolismo Basal (kcal)</label><input type="number" id="bfMetab" step="0.5" placeholder="1967.5"></div>
+      <div class="bio-form-row"><label>Ácido Metabólico</label><input type="number" id="bfAcidoMet" step="0.1" placeholder="40.0"></div>
+      <div class="bio-form-row"><label>Ácido Real</label><input type="number" id="bfAcidoReal" step="1" placeholder="30"></div>
+      <div class="bio-form-row"><label>Altura (cm)</label><input type="number" id="bfAltura" step="1" placeholder="168"></div>
+    </div>
+    <div class="bio-modal-footer">
+      <button class="bio-modal-cancel" onclick="closeBioModal()">CANCELAR</button>
+      <button class="bio-modal-save" onclick="saveBioRecord()">💾 SALVAR</button>
+    </div>
+  </div>
+</div></div>
 
 <!-- ALREADY TRAINED BANNER -->
 <div class="trained-banner" id="trainedBanner">
@@ -2201,6 +2836,223 @@ document.getElementById('resetOverlay').addEventListener('click', function(e) {
   if (e.target === this) closeReset();
 });
 
+/* ══════════════════════════════
+   PAGE SWITCHER
+══════════════════════════════ */
+function switchPage(page) {
+  const isHome = page === 'home';
+  document.getElementById('pageHome').style.display  = isHome ? '' : 'none';
+  document.getElementById('appHome').style.display   = isHome ? '' : 'none';
+  document.getElementById('pageBio').style.display   = isHome ? 'none' : '';
+  document.getElementById('navHome').classList.toggle('active', isHome);
+  document.getElementById('navBio').classList.toggle('active', !isHome);
+  if (!isHome) {
+    loadBioRecords();
+    renderBio(0);
+    renderBioHist();
+  }
+}
+
+</script>
+
+<script>
+/* ══════════════════════════════
+   BIO IMPEDÂNCIA — LÓGICA
+══════════════════════════════ */
+let bioRecords = [];
+
+const BIO_KEY = 'bioRecords';
+
+function loadBioRecords() {
+  try { bioRecords = JSON.parse(G(BIO_KEY) || '[]'); } catch(e) { bioRecords = []; }
+  // Seed with first real measurement if no records exist
+  if (!Array.isArray(bioRecords) || bioRecords.length === 0) {
+    bioRecords = [{
+      ts: new Date('2026-05-08T13:13:20').getTime(),
+      data: '2026-05-08', hora: '13:13',
+      peso:103.25, imc:36.6, gordPct:35.5, gordKg:36.7, visc:24.0, obeso:67.6,
+      musPct:31.7, musKg:32.7, regMus:62.0, musTotal:64.0, lbm:66.55, prot:13.1,
+      aguaPct:48.8, aguaKg:50.4, osso:2.58,
+      metab:1967.5, acidoMet:40.0, acidoReal:30, altura:168
+    }];
+    S(BIO_KEY, JSON.stringify(bioRecords));
+  }
+}
+
+function saveBioRecord() {
+  const get = id => {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    const v = parseFloat(el.value);
+    return isNaN(v) ? null : v;
+  };
+  const dataEl = document.getElementById('bfData');
+  const horaEl = document.getElementById('bfHora');
+  const dataVal = dataEl ? dataEl.value : '';
+  const horaVal = horaEl ? horaEl.value : '';
+  if (!dataVal) { showToast('⚠️ Informe a data do exame'); return; }
+  const rec = {
+    ts: dataVal ? new Date(dataVal + 'T' + (horaVal || '00:00')).getTime() : Date.now(),
+    data: dataVal, hora: horaVal,
+    peso: get('bfPeso'), imc: get('bfIMC'),
+    gordPct: get('bfGordPct'), gordKg: get('bfGordKg'),
+    visc: get('bfVisc'), obeso: get('bfObeso'),
+    musPct: get('bfMusPct'), musKg: get('bfMusKg'),
+    regMus: get('bfRegMus'), musTotal: get('bfMusTotal'),
+    lbm: get('bfLBM'), prot: get('bfProt'),
+    aguaPct: get('bfAguaPct'), aguaKg: get('bfAguaKg'), osso: get('bfOsso'),
+    metab: get('bfMetab'), acidoMet: get('bfAcidoMet'),
+    acidoReal: get('bfAcidoReal'), altura: get('bfAltura')
+  };
+  bioRecords.unshift(rec);
+  bioRecords.sort((a,b) => b.ts - a.ts);
+  S(BIO_KEY, JSON.stringify(bioRecords));
+  closeBioModal();
+  renderBio(0);
+  renderBioHist();
+  showToast('✅ Registro salvo!');
+}
+
+function deleteBioRecord(i) {
+  if (!confirm('Apagar este registro?')) return;
+  bioRecords.splice(i, 1);
+  S(BIO_KEY, JSON.stringify(bioRecords));
+  renderBio(0);
+  renderBioHist();
+}
+
+function num(v, dec=1) {
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  return parseFloat(v).toFixed(dec);
+}
+
+function renderBio(idx) {
+  const r = bioRecords[idx];
+  if (!r) return;
+
+  // Header date
+  const dateEl = document.getElementById('bioDateDisplay');
+  if (dateEl) dateEl.textContent = r.data + (r.hora ? ' · ' + r.hora : '');
+
+  // Weight pill
+  const pill = document.getElementById('bWeightPill');
+  if (pill) pill.textContent = (r.peso ? r.peso.toFixed(2) : '—') + ' kg';
+
+  // Hero KPIs
+  const setT = (id, val, dec=1) => { const el=document.getElementById(id); if(el) el.textContent=num(val,dec); };
+  setT('bPeso',    r.peso,    2);
+  setT('bIMC',     r.imc,     1);
+  setT('bGordPct', r.gordPct, 1);
+  setT('bMusPct',  r.musPct,  1);
+  setT('bAguaPct', r.aguaPct, 1);
+
+  // Composition bars
+  const setBar = (barId, valId, pct, val, dec=1) => {
+    const b = document.getElementById(barId); if(b) b.style.width = Math.min(100, pct||0) + '%';
+    const v = document.getElementById(valId); if(v) v.textContent = num(val, dec) + '%';
+  };
+  setBar('barAgua', 'bvAgua', r.aguaPct, r.aguaPct, 1);
+  setBar('barGord', 'bvGord', r.gordPct, r.gordPct, 1);
+  setBar('barMus',  'bvMus',  r.musPct,  r.musPct,  1);
+  // Osso: representar visualmente como % do peso (típico 2-4%)
+  const ossoPct = r.osso && r.peso ? (r.osso / r.peso * 100) : 0;
+  const b = document.getElementById('barOsso'); if(b) b.style.width = Math.min(100, ossoPct * 15) + '%';
+  const bv = document.getElementById('bvOsso'); if(bv) bv.textContent = num(r.osso, 2) + 'kg';
+
+  // Goals box
+  const goalGord = document.getElementById('bioGoalGord');
+  const goalMus  = document.getElementById('bioGoalMus');
+  if (goalGord && r.gordKg) goalGord.textContent = '-' + num(r.gordKg - (r.peso * 0.15), 1) + ' kg';
+  if (goalMus  && r.musKg)  goalMus.textContent  = '+' + num(r.musKg  * 0.155, 1) + ' kg';
+
+  // Metric rows — using badge classes
+  const setRow = (valId, statId, val, dec, badgeCls, statLbl) => {
+    const v = document.getElementById(valId); if(v) v.textContent = num(val, dec);
+    const s = document.getElementById(statId);
+    if(s) { s.className = 'bio-metric-badge' + (badgeCls ? ' badge-'+badgeCls : ' badge-neutro'); s.textContent = statLbl || ''; }
+  };
+
+  setRow('d_peso',      's_peso',      r.peso,    2, 'obeso',    'Obeso I');
+  setRow('d_imc',       's_imc',       r.imc,     1, 'obeso',    'Obeso I');
+  setRow('d_gord_pct',  's_gord',      r.gordPct, 1, 'obeso',    'Obeso I');
+  setRow('d_gord_kg',   's_gord_kg',   r.gordKg,  1, 'obeso',    'Obeso I');
+  setRow('d_visc',      's_visc',      r.visc,    0, 'obeso',    'Obeso I');
+  setRow('d_obeso',     's_obeso',     r.obeso,   1, 'grave',    'Grave');
+  setRow('d_mus_pct',   's_mus_pct',   r.musPct,  1, 'saudavel', 'Saudável I');
+  setRow('d_mus_kg',    's_mus_kg',    r.musKg,   2, 'otimo',    'Ótimo I');
+  setRow('d_reg_mus',   's_reg_mus',   r.regMus,  1, '',         '');
+  setRow('d_mus_total', 's_mus_total', r.musTotal,1, 'excelente','Excelente I');
+  setRow('d_lbm',       's_lbm',       r.lbm,     2, '',         '');
+  setRow('d_prot',      's_prot',      r.prot,    1, 'baixo',    'Baixo I');
+  setRow('d_agua_pct',  's_agua',      r.aguaPct, 1, 'baixo',    'Baixo I');
+  setRow('d_agua_kg',   's_agua_kg',   r.aguaKg,  1, 'baixo',    'Baixo I');
+  setRow('d_osso',      's_osso',      r.osso,    2, 'saudavel', 'Saudável I');
+  setRow('d_metab',     's_metab',     r.metab,   0, 'alto',     'Alto');
+  setRow('d_acido_met', 's_acido_met', r.acidoMet,1, '',         '');
+  setRow('d_acido_real','s_acido_real',r.acidoReal,0,'',         '');
+  setRow('d_altura',    's_altura',    r.altura,  0, '',         '');
+}
+
+function renderBioHist() {
+  const el = document.getElementById('bioHistList');
+  if (!el) return;
+  if (!bioRecords.length) {
+    el.innerHTML = '<div class="bio-hist-empty">Nenhum registro ainda.<br>Toque em <strong>+ Novo Registro</strong> para começar.</div>';
+    return;
+  }
+  el.innerHTML = bioRecords.map((r, i) => {
+    // compare with next (older) record
+    const prev = bioRecords[i + 1];
+    let deltaHTML = '';
+    if (prev && r.peso && prev.peso) {
+      const diff = r.peso - prev.peso;
+      const color = diff < 0 ? 'var(--lime)' : 'var(--red)';
+      const arrow = diff < 0 ? '▼' : '▲';
+      deltaHTML = `<span class="bio-hist-delta" style="color:${color}">${arrow}${Math.abs(diff).toFixed(2)}kg</span>`;
+    }
+    return `
+    <div class="bio-hist-item ${i===0?'selected':''}" onclick="selectBioRecord(${i})">
+      <div class="bio-hist-dot"></div>
+      <div class="bio-hist-date">${r.data}${r.hora ? ' · ' + r.hora : ''}</div>
+      ${deltaHTML}
+      <div class="bio-hist-weight">${r.peso ? r.peso.toFixed(2) + ' kg' : '—'}</div>
+      <button class="bio-hist-del" onclick="event.stopPropagation();deleteBioRecord(${i})">×</button>
+    </div>`;
+  }).join('');
+}
+
+function selectBioRecord(i) {
+  document.querySelectorAll('.bio-hist-item').forEach((el,j)=>el.classList.toggle('selected',j===i));
+  renderBio(i);
+}
+
+function openBioModal() {
+  // Pre-fill date/time
+  const now = new Date();
+  const df = document.getElementById('bfData');
+  const tf = document.getElementById('bfHora');
+  if (df) df.value = now.toISOString().slice(0,10);
+  if (tf) tf.value = now.toTimeString().slice(0,5);
+  document.getElementById('bioModalOverlay').classList.add('show');
+}
+
+function closeBioModal() {
+  document.getElementById('bioModalOverlay').classList.remove('show');
+}
+
+// Close modal on backdrop click
+document.getElementById('bioModalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeBioModal();
+});
+
+// Init bio on load
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    loadBioRecords();
+    renderBio(0);
+    renderBioHist();
+  }, 300);
+});
 
 </script>
 
